@@ -13,7 +13,6 @@ const { bateria, tipos } = Astro.props;
 const input =
   'mt-1 w-full rounded-fila border border-white/15 bg-admin-campo px-3 py-3 text-[15px] text-white outline-none transition-colors focus:border-amarillo';
 const etiqueta = 'text-[13px] font-bold text-white';
-const ayuda = 'text-xs text-plata/60';
 
 const hayOpcionales = Boolean(
   bateria &&
@@ -34,7 +33,6 @@ const hayOpcionales = Boolean(
       <label class="block">
         <span class={etiqueta}>Código</span>
         <input name="codigo" type="text" required value={bateria?.codigo} placeholder="12X65" class={input} />
-        <span class={ayuda}>El que pide el cliente por teléfono.</span>
       </label>
 
       <label class="block">
@@ -65,13 +63,11 @@ const hayOpcionales = Boolean(
         <datalist id="tipos-existentes">
           {tipos.map((t) => <option value={t} />)}
         </datalist>
-        <span class={ayuda}>Es el filtro del catálogo. Si escribís uno nuevo, se crea solo.</span>
       </label>
 
       <label class="block">
         <span class={etiqueta}>Precio</span>
         <input name="precio" type="number" min="0" step="1" required value={bateria?.precio ?? 0} class={input} />
-        <span class={ayuda}>Con 0 la ficha dice "Consultar" y el botón manda a WhatsApp.</span>
       </label>
     </div>
 
@@ -84,7 +80,6 @@ const hayOpcionales = Boolean(
         placeholder="T/Corolla - Ecosport - Gol Trend"
         class={input}
       />
-      <span class={ayuda}>Los vehículos que la llevan. Es por donde más busca la gente.</span>
     </label>
 
     <label class="flex cursor-pointer items-center gap-2 text-sm text-plata">
@@ -111,7 +106,6 @@ const hayOpcionales = Boolean(
         <label class="block">
           <span class={etiqueta}>Precio tachado</span>
           <input name="precioTachado" type="number" min="1" step="1" value={bateria?.precioTachado ?? ''} class={input} />
-          <span class={ayuda}>Si es mayor al precio, se muestra el % de descuento.</span>
         </label>
       </div>
 
@@ -180,7 +174,6 @@ const hayOpcionales = Boolean(
       <label class="block">
         <span class={etiqueta}>Descripción</span>
         <textarea name="descripcion" rows="3" class={input}>{bateria?.descripcion}</textarea>
-        <span class={ayuda}>Una o dos líneas, como se lo explicarías a un cliente en el mostrador.</span>
       </label>
 
       <div class="flex flex-wrap gap-5 text-sm text-plata">

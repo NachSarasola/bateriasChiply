@@ -27,30 +27,30 @@ const grupos: Grupo[] = [
     titulo: 'Contacto y local',
     campos: [
       { clave: 'whatsapp', etiqueta: 'WhatsApp', tipo: 'texto', dondeSeVe: 'Donde llegan los pedidos. Sin +, sin espacios y sin el 15', ejemplo: '5493755631664' },
-      { clave: 'telefono', etiqueta: 'Teléfono fijo', tipo: 'texto', dondeSeVe: 'En el pie y en "Dónde estamos"', ejemplo: '3755-631664' },
-      { clave: 'instagram', etiqueta: 'Instagram', tipo: 'texto', dondeSeVe: 'Con el @', ejemplo: '@chiplybaterias' },
-      { clave: 'email', etiqueta: 'Email', tipo: 'texto', dondeSeVe: 'En el pie', ejemplo: '' },
-      { clave: 'direccion', etiqueta: 'Dirección', tipo: 'texto', dondeSeVe: 'También arma el mapa', ejemplo: 'Apóstoles Sur 712' },
+      { clave: 'telefono', etiqueta: 'Teléfono fijo', tipo: 'texto', dondeSeVe: '', ejemplo: '3755-631664' },
+      { clave: 'instagram', etiqueta: 'Instagram', tipo: 'texto', dondeSeVe: '', ejemplo: '@chiplybaterias' },
+      { clave: 'email', etiqueta: 'Email', tipo: 'texto', dondeSeVe: '', ejemplo: '' },
+      { clave: 'direccion', etiqueta: 'Dirección', tipo: 'texto', dondeSeVe: '', ejemplo: 'Apóstoles Sur 712' },
       { clave: 'ciudad', etiqueta: 'Ciudad', tipo: 'texto', dondeSeVe: '', ejemplo: 'Oberá, Misiones' },
-      { clave: 'horarios', etiqueta: 'Horarios', tipo: 'lista', dondeSeVe: 'Uno por renglón', ejemplo: 'Lunes a viernes de 8:00 a 12:30 y de 15:30 a 19:30 hs' },
-      { clave: 'mapa', etiqueta: 'Búsqueda del mapa', tipo: 'texto', dondeSeVe: 'Solo si el mapa cae en otro lado: poné acá lo que funcione en Google Maps', ejemplo: '' },
+      { clave: 'horarios', etiqueta: 'Horarios', tipo: 'lista', dondeSeVe: '', ejemplo: 'Lunes a viernes de 8:00 a 12:30 y de 15:30 a 19:30 hs' },
+      { clave: 'mapa', etiqueta: 'Búsqueda del mapa', tipo: 'texto', dondeSeVe: '', ejemplo: '' },
     ],
   },
   {
     titulo: 'Textos generales',
     campos: [
-      { clave: 'nombre', etiqueta: 'Nombre del negocio', tipo: 'texto', dondeSeVe: 'Título de la pestaña y buscadores', ejemplo: 'Baterías Chiply' },
-      { clave: 'tagline', etiqueta: 'Bajada', tipo: 'texto', dondeSeVe: 'Al lado del nombre en buscadores', ejemplo: 'Baterías para auto, camioneta, moto y camión' },
-      { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'parrafo', dondeSeVe: 'Buscadores, WhatsApp al compartir el link y el pie', ejemplo: '' },
-      { clave: 'beneficios', etiqueta: 'Beneficios', tipo: 'lista', dondeSeVe: 'La franja debajo del header. Uno por renglón, con el formato Título :: explicación', ejemplo: 'Garantía escrita :: Todas salen con comprobante.' },
+      { clave: 'nombre', etiqueta: 'Nombre del negocio', tipo: 'texto', dondeSeVe: '', ejemplo: 'Baterías Chiply' },
+      { clave: 'tagline', etiqueta: 'Bajada', tipo: 'texto', dondeSeVe: '', ejemplo: 'Baterías para auto, camioneta, moto y camión' },
+      { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'parrafo', dondeSeVe: '', ejemplo: '' },
+      { clave: 'beneficios', etiqueta: 'Beneficios', tipo: 'lista', dondeSeVe: '', ejemplo: 'Garantía escrita :: Todas salen con comprobante.' },
     ],
   },
   {
     titulo: 'Catálogo y compra',
     campos: [
       { clave: 'titulo_catalogo', etiqueta: 'Título del catálogo', tipo: 'texto', dondeSeVe: '', ejemplo: 'Catálogo' },
-      { clave: 'bajada_catalogo', etiqueta: 'Bajada del catálogo', tipo: 'parrafo', dondeSeVe: 'Arriba del buscador', ejemplo: 'Buscá por código o medida.' },
-      { clave: 'medios_de_pago', etiqueta: 'Medios de pago', tipo: 'lista', dondeSeVe: 'Uno por renglón', ejemplo: 'Efectivo' },
+      { clave: 'bajada_catalogo', etiqueta: 'Bajada del catálogo', tipo: 'parrafo', dondeSeVe: '', ejemplo: 'Buscá por código o medida.' },
+      { clave: 'medios_de_pago', etiqueta: 'Medios de pago', tipo: 'lista', dondeSeVe: '', ejemplo: 'Efectivo' },
     ],
   },
 ];
@@ -67,10 +67,6 @@ const input =
 ---
 
 <AdminLayout title="Textos del sitio">
-  <p class="max-w-xl pb-6 text-sm text-plata/60">
-    Lo que dejes vacío vuelve al texto de fábrica.
-  </p>
-
   <form data-textos-form class="max-w-2xl space-y-6">
     <p
       data-error
