@@ -7,7 +7,9 @@ export const POST: APIRoute = async (context) => {
   const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? '';
   const ADMIN_SECRET = process.env.ADMIN_SECRET ?? '';
 
-  if (password !== ADMIN_PASSWORD) {
+  // Sin las dos variables el panel queda cerrado: una clave vacia o una firma con
+  // secreto vacio dejarian entrar a cualquiera.
+  if (!ADMIN_PASSWORD || ADMIN_SECRET.length < 16 || password !== ADMIN_PASSWORD) {
     return context.redirect('/admin/login?error=1');
   }
 

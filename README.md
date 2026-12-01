@@ -247,7 +247,7 @@ por modelo de auto no encuentra nada hasta que las completen.
    |---|---|
    | `DATABASE_URL` | `${{ Postgres.DATABASE_URL }}` (referencia al servicio de la base) |
    | `ADMIN_PASSWORD` | la contraseña con la que entran a `/admin` |
-   | `ADMIN_SECRET` | un texto largo al azar: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+   | `ADMIN_SECRET` | un texto largo al azar (mínimo 16 caracteres; sin él el panel no deja entrar): `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
    | `UPLOAD_DIR` | `/data/fotos` |
    | `SITE_URL` | la URL pública, con `https://` (la de Railway o el dominio propio) |
 

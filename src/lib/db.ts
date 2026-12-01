@@ -24,7 +24,11 @@ function crearPool(): pg.Pool {
   // La red privada de Railway (*.railway.internal) no usa TLS; la URL publica si.
   // PGSSL=disable permite forzarlo a mano si hiciera falta.
   const sinSsl = process.env.PGSSL === 'disable' || /railway\.internal|localhost|127\.0\.0\.1/.test(url);
-  return new pg.Pool({ connectionString: url, ssl: sinSsl ? false : { rejectUnauthorized: false } });
+  const nuevo = new pg.Pool({ connectionString: url, ssl: sinSsl ? false : { rejectUnauthorized: false } });
+  // Sin este listener, una conexion ociosa cortada (reinicio de Postgres, mantenimiento
+  // de Railway) emite 'error' sin manejar y tira abajo todo el proceso.
+  nuevo.on('error', (error) => console.error('Postgres: conexion ociosa caida:', error.message));
+  return nuevo;
 }
 
 let pool: pg.Pool | undefined;

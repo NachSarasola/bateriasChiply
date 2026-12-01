@@ -25,7 +25,8 @@ const protegerAdmin = defineMiddleware(async (context, next) => {
   if (!esAdmin || RUTAS_SIN_LOGIN.includes(pathname)) return next();
 
   const cookie = leerCookie(context.request.headers.get('cookie'), 'sesion');
-  const valida = await verificarSesion(cookie, process.env.ADMIN_SECRET ?? '');
+  const secreto = process.env.ADMIN_SECRET ?? '';
+  const valida = secreto.length >= 16 && (await verificarSesion(cookie, secreto));
 
   if (!valida) {
     if (pathname.startsWith('/api/admin')) {

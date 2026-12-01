@@ -14,3 +14,5 @@ wrangler.preview.toml
 
 # Fotos subidas en local (en Railway viven en el volumen)
 data/
+__pycache__/
+*.pyc

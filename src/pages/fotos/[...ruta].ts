@@ -21,6 +21,7 @@ export const GET: APIRoute = async (context) => {
     return new Response(datos, {
       headers: {
         'Content-Type': 'image/webp',
+        'X-Content-Type-Options': 'nosniff',
         // El nombre incluye timestamp + random y nunca se reescribe: cachear para siempre es seguro.
         'Cache-Control': 'public, max-age=31536000, immutable',
       },
