@@ -1,5 +1,4 @@
 import { defineConfig } from 'astro/config';
-import tailwind from '@astrojs/tailwind';
 import node from '@astrojs/node';
 
 const SITE_URL = process.env.SITE_URL ?? 'https://baterias-chiply.pages.dev';
@@ -20,7 +19,6 @@ export default defineConfig({
   // Dominio definitivo pendiente: lo define Chiply. SITE_URL lo pisa en Railway.
   site: SITE_URL,
   security: { allowedDomains: dominiosPermitidos },
-  integrations: [tailwind()],
 
   // El sitio publico es una sola pagina, asi que no hay nada que prefetchear entre
   // secciones. Queda activo solo para el panel, que si tiene navegacion real.

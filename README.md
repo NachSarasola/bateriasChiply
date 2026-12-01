@@ -11,7 +11,7 @@ las rutas públicas y todo el diseño.
 
 | | |
 |---|---|
-| Framework | Astro 5, `output: 'server'` |
+| Framework | Astro 6, `output: 'server'` |
 | Estilos | Tailwind 3, tokens en `tailwind.config.mjs` |
 | Hosting | Railway (Node, `@astrojs/node` standalone) |
 | Base | Postgres (`baterias`, `textos`) |

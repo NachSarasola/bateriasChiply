@@ -4,6 +4,11 @@
  * pista de scroll. Todo lo demás va como utilidades en cada componente.
  */
 
+/* Antes lo inyectaba @astrojs/tailwind (no soporta Astro 6); ahora se importa a mano. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Los títulos van en la expandida y el texto en Manrope. Va acá y no clase por
    clase para que ningún título nuevo se olvide. */
 h1,
