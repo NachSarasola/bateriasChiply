@@ -4,7 +4,8 @@ import { generarSesion } from '../../../lib/auth';
 export const POST: APIRoute = async (context) => {
   const form = await context.request.formData();
   const password = String(form.get('password') ?? '');
-  const { ADMIN_PASSWORD, ADMIN_SECRET } = context.locals.runtime.env;
+  const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD ?? '';
+  const ADMIN_SECRET = process.env.ADMIN_SECRET ?? '';
 
   if (password !== ADMIN_PASSWORD) {
     return context.redirect('/admin/login?error=1');

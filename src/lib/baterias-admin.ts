@@ -1,7 +1,7 @@
 import { slugify } from './slug';
 
 /**
- * Normalización de lo que manda el formulario del panel antes de tocar D1.
+ * Normalización de lo que manda el formulario del panel antes de tocar la base.
  *
  * Obligatorios: nombre, código, tipo y precio. Todo el resto de las specs es
  * opcional a propósito — no todos los proveedores publican el CCA o la reserva, y
@@ -119,13 +119,13 @@ export function normalizarBateria(payload: BateriaPayload): BateriaNormalizada |
   };
 }
 
-/** D1 tira el mensaje crudo de SQLite en error.message; esto lo hace legible. */
+/** Postgres tira el nombre crudo de la restricción en error.message; esto lo hace legible. */
 export function mensajeDeErrorDeGuardado(error: unknown): string {
   const texto = error instanceof Error ? error.message : String(error);
-  if (texto.includes('UNIQUE') && texto.includes('slug')) {
+  if (texto.includes('baterias_slug_key')) {
     return 'Ya existe una batería con ese nombre (el link quedaría repetido). Cambiá el nombre.';
   }
-  if (texto.includes('UNIQUE') && texto.includes('codigo')) {
+  if (texto.includes('baterias_codigo_key')) {
     return 'Ya existe una batería con ese código.';
   }
   return 'No se pudo guardar la batería.';

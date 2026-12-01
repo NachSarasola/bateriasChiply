@@ -2,14 +2,15 @@ import { defineMiddleware, sequence } from 'astro:middleware';
 import { cargarTextos } from './lib/textos';
 import { buildConfig } from './data/config';
 import { leerCookie, verificarSesion } from './lib/auth';
+import { db, ensureSchema } from './lib/db';
 
 /**
  * Resuelve los textos del sitio UNA vez por request y los deja en Astro.locals.config.
  * Sin esto, cada componente que hoy hace `import { SITE } from '../data/config'` tendria
- * que consultar D1 por su cuenta -- una tabla de 20 filas no justifica esa cantidad de queries.
+ * que consultar la base por su cuenta -- una tabla de 20 filas no justifica esa cantidad de queries.
  */
 const cargarConfig = defineMiddleware(async (context, next) => {
-  const db = context.locals.runtime.env.DB;
+  await ensureSchema();
   const textos = await cargarTextos(db);
   context.locals.config = buildConfig(textos);
   return next();
@@ -24,7 +25,7 @@ const protegerAdmin = defineMiddleware(async (context, next) => {
   if (!esAdmin || RUTAS_SIN_LOGIN.includes(pathname)) return next();
 
   const cookie = leerCookie(context.request.headers.get('cookie'), 'sesion');
-  const valida = await verificarSesion(cookie, context.locals.runtime.env.ADMIN_SECRET);
+  const valida = await verificarSesion(cookie, process.env.ADMIN_SECRET ?? '');
 
   if (!valida) {
     if (pathname.startsWith('/api/admin')) {

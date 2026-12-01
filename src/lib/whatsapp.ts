@@ -16,7 +16,7 @@ export interface CheckoutForm {
 const MAX_CHARS = 1800;
 
 // Sin import de data/config a proposito: este archivo se usa tanto server-side (paginas
-// .astro) como en el <script> client-side de CartDrawer, y data/config depende de D1
+// .astro) como en el <script> client-side de CartDrawer, y data/config depende de la base
 // (server-only). El numero entra siempre por parametro.
 export function whatsappLink(mensaje: string, numero: string): string {
   return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;

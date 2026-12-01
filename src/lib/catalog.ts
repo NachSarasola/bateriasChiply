@@ -1,12 +1,12 @@
 /**
- * Lectura del catálogo desde D1.
+ * Lectura del catálogo desde Postgres.
  *
  * El sitio público es una sola página: `getAllBaterias()` se llama una vez por
  * visita y de ahí sale todo (la grilla, los filtros y el buscador trabajan sobre
  * ese mismo array, en el navegador). No hay queries por categoría ni por slug en
  * el front — esas quedan para el panel.
  */
-import type { D1Database } from '@cloudflare/workers-types';
+import type { Db } from './db';
 
 export interface Bateria {
   id: number;
@@ -108,42 +108,33 @@ function parseFila(fila: FilaBateria): Bateria {
  * (siguen visibles porque sirven para que el cliente confirme la medida y pregunte
  * cuándo entra).
  */
-export async function getAllBaterias(db: D1Database): Promise<Bateria[]> {
-  const { results } = await db
-    .prepare(
-      `SELECT * FROM baterias
-       ORDER BY stock DESC, destacado DESC, capacidad_ah ASC, codigo ASC`,
-    )
-    .all<FilaBateria>();
-  return results.map(parseFila);
+export async function getAllBaterias(db: Db): Promise<Bateria[]> {
+  const filas = await db.all<FilaBateria>(
+    `SELECT * FROM baterias
+     ORDER BY stock DESC, destacado DESC, capacidad_ah ASC, codigo ASC`,
+  );
+  return filas.map(parseFila);
 }
 
-export async function getBateria(db: D1Database, slug: string): Promise<Bateria | undefined> {
-  const fila = await db
-    .prepare('SELECT * FROM baterias WHERE slug = ?1')
-    .bind(slug)
-    .first<FilaBateria>();
+export async function getBateria(db: Db, slug: string): Promise<Bateria | undefined> {
+  const fila = await db.first<FilaBateria>('SELECT * FROM baterias WHERE slug = $1', [slug]);
   return fila ? parseFila(fila) : undefined;
 }
 
-export async function getBateriaById(db: D1Database, id: number): Promise<Bateria | undefined> {
-  const fila = await db
-    .prepare('SELECT * FROM baterias WHERE id = ?1')
-    .bind(id)
-    .first<FilaBateria>();
+export async function getBateriaById(db: Db, id: number): Promise<Bateria | undefined> {
+  const fila = await db.first<FilaBateria>('SELECT * FROM baterias WHERE id = $1', [id]);
   return fila ? parseFila(fila) : undefined;
 }
 
 /** Para el estado "todavía no hay nada cargado" de la página y del panel. */
-export async function hayBaterias(db: D1Database): Promise<boolean> {
-  const fila = await db.prepare('SELECT 1 FROM baterias LIMIT 1').first();
-  return fila !== null;
+export async function hayBaterias(db: Db): Promise<boolean> {
+  return (await db.first('SELECT 1 FROM baterias LIMIT 1')) !== null;
 }
 
 /**
  * Los tipos salen del propio catálogo: la columna `tipo` de cada batería crea el
  * filtro, no hay una tabla aparte que mantener sincronizada. Se calcula sobre el
- * array que ya trajo la página, sin volver a D1.
+ * array que ya trajo la página, sin volver a la base.
  */
 export function getTipos(baterias: Bateria[]): Tipo[] {
   const mapa = new Map<string, Tipo>();

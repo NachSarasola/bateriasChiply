@@ -2,11 +2,11 @@
  * Textos y datos del sitio.
  *
  * `buildConfig()` arma esto a partir del diccionario que devuelve `cargarTextos()`
- * (tabla `textos` en D1). Lo que está hardcodeado acá abajo son los valores de
+ * (tabla `textos` en Postgres). Lo que está hardcodeado acá abajo son los valores de
  * fábrica: si el panel tiene una fila con la misma clave, gana el panel.
  *
  * Se resuelve una sola vez por request, en `src/middleware.ts`, y queda en
- * `Astro.locals.config` — ningún componente vuelve a tocar D1 para leer esto.
+ * `Astro.locals.config` — ningún componente vuelve a tocar la base para leer esto.
  *
  * PENDIENTE: los valores de fábrica son placeholders hasta que Chiply pase los
  * datos reales (WhatsApp, dirección, horarios, redes). Buscar PLACEHOLDER.

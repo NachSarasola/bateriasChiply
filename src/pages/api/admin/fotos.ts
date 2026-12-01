@@ -1,12 +1,15 @@
 import type { APIRoute } from 'astro';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { DIR_FOTOS, MAX_BYTES_FOTO } from '../../../lib/fotos';
 
 const json = (datos: unknown, status = 200) =>
   new Response(JSON.stringify(datos), { status, headers: { 'Content-Type': 'application/json' } });
 
 /**
  * Recibe dos blobs ya redimensionados por el navegador (FotoUploader.astro hace el
- * trabajo que antes hacia sharp: no hay libreria de imagenes en el servidor porque
- * el runtime de Workers no soporta bindings nativos como los que usa sharp).
+ * redimensionado: no hay librería de imágenes en el servidor) y los guarda en el
+ * volumen del servidor.
  */
 export const POST: APIRoute = async (context) => {
   const form = await context.request.formData();
@@ -16,22 +19,23 @@ export const POST: APIRoute = async (context) => {
   if (!(principal instanceof File) || !(chica instanceof File)) {
     return json({ error: 'Faltan los archivos.' }, 400);
   }
+  if (principal.type !== 'image/webp' || chica.type !== 'image/webp') {
+    return json({ error: 'Las fotos tienen que ser WebP.' }, 415);
+  }
+  if (principal.size > MAX_BYTES_FOTO || chica.size > MAX_BYTES_FOTO) {
+    return json({ error: 'La foto pesa demasiado.' }, 413);
+  }
 
-  const bucket = context.locals.runtime.env.FOTOS;
   const nombre = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  const rutaPrincipal = `productos/${nombre}.webp`;
-  const rutaChica = `productos/${nombre}-sm.webp`;
-
+  const carpeta = join(DIR_FOTOS, 'productos');
+  await mkdir(carpeta, { recursive: true });
   await Promise.all([
-    bucket.put(rutaPrincipal, await principal.arrayBuffer(), {
-      httpMetadata: { contentType: 'image/webp' },
-    }),
-    bucket.put(rutaChica, await chica.arrayBuffer(), {
-      httpMetadata: { contentType: 'image/webp' },
-    }),
+    writeFile(join(carpeta, `${nombre}.webp`), Buffer.from(await principal.arrayBuffer())),
+    writeFile(join(carpeta, `${nombre}-sm.webp`), Buffer.from(await chica.arrayBuffer())),
   ]);
 
-  // Rutas propias del sitio, no un dominio custom de R2: asi no depende de configurar
-  // DNS para el bucket, y las fotos ya andan aunque R2 todavia no tenga dominio publico.
-  return json({ url: `/fotos/${rutaPrincipal}`, urlChica: `/fotos/${rutaChica}` }, 201);
+  return json(
+    { url: `/fotos/productos/${nombre}.webp`, urlChica: `/fotos/productos/${nombre}-sm.webp` },
+    201,
+  );
 };

@@ -4,7 +4,7 @@ Sitio de Baterías Chiply: una sola página pública con catálogo, buscador y c
 termina en WhatsApp, más un panel privado para que el cliente cargue sus productos.
 
 Está derivado de `Clientes/Forja CHIMPA/forja-store`. Comparten la máquina (Astro SSR +
-D1 + R2, carrito en localStorage, panel con cookie firmada); cambian el modelo de datos,
+carrito en localStorage, panel con cookie firmada); cambian el modelo de datos,
 las rutas públicas y todo el diseño.
 
 ## Stack
@@ -13,29 +13,36 @@ las rutas públicas y todo el diseño.
 |---|---|
 | Framework | Astro 5, `output: 'server'` |
 | Estilos | Tailwind 3, tokens en `tailwind.config.mjs` |
-| Hosting | Cloudflare Pages |
-| Base | D1 (`baterias`, `textos`) |
-| Fotos | R2, servidas por `/fotos/*` |
+| Hosting | Railway (Node, `@astrojs/node` standalone) |
+| Base | Postgres (`baterias`, `textos`) |
+| Fotos | Las del catálogo, estáticas en `public/catalogo/`; las que sube el panel, en un volumen (`UPLOAD_DIR`), servidas por `/fotos/*` |
 | JS en el cliente | ~19 KB sin comprimir, sin contar el mapa (Leaflet, 150 KB, perezoso) |
 
 ## Comandos
 
 ```bash
 npm install
-npm run db:local      # crea el schema en la D1 local (Miniflare)
-npm run catalogo:local   # carga las 41 baterías reales (catalogo.sql)
-npm run dev           # http://localhost:4321
-npm run check         # astro check (type-check de .astro y .ts)
+cp .env.example .env   # completar DATABASE_URL, ADMIN_PASSWORD y ADMIN_SECRET
+npm run dev            # http://localhost:4321
+npm run check          # astro check (type-check de .astro y .ts)
 npm run build
+npm start              # servidor de produccion: node dist/server/entry.mjs
 ```
 
-Para entrar al panel en local hace falta un `.dev.vars` (copiar de `.dev.vars.example`).
+No hay que correr migraciones a mano: al primer request, `src/lib/db.ts` crea las tablas
+(`db/schema.sql`) y, si `baterias` está vacía, carga las 41 baterías reales
+(`db/catalogo.sql`). Con una base ya cargada no toca nada, así que no pisa lo que Chiply
+edite desde el panel.
+
+Para tener una base local: cualquier Postgres 14 o superior (Docker:
+`docker run -d -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=chiply -p 5433:5432 postgres:16`)
+y `DATABASE_URL=postgres://postgres:dev@localhost:5433/chiply` en `.env`.
 
 ## Cómo está armado
 
 ### Una sola página
 
-`src/pages/index.astro` es todo el sitio público: hace **una** consulta a D1
+`src/pages/index.astro` es todo el sitio público: hace **una** consulta a Postgres
 (`getAllBaterias`) y de ahí salen la franja de beneficios, el catálogo entero y el
 mapa de sucursales. Las secciones son anclas (`#catalogo`, `#donde`), no rutas.
 
@@ -84,7 +91,7 @@ valores de fábrica. El middleware los resuelve una vez por request y los deja e
 `Astro.locals.config`.
 
 **Patrón a respetar:** los `<script>` de Astro corren en el navegador y no pueden
-importar `data/config` (depende de D1). El número de WhatsApp y cualquier otro valor de
+importar `data/config` (depende de la base). El número de WhatsApp y cualquier otro valor de
 config viajan por `data-*` — ver `CartDrawer.astro`.
 
 ### Diseño
@@ -201,10 +208,9 @@ y desempata por cercanía al centro de la foto, no solo por tamaño. Necesita
 `numpy`/`scipy` además de Pillow — ver `scripts/requirements.txt`
 (`pip install -r scripts/requirements.txt`).
 
-Las fotos van estáticas en `public/catalogo/` y no en R2 porque todavía no existe el
-bucket en la cuenta de Chiply, y porque servidas desde el edge de Pages son más
-rápidas que pasando por el proxy `/fotos/*`. Las que suban después desde el panel sí
-van a R2; conviven sin problema porque la ficha guarda URLs.
+Las fotos van estáticas en `public/catalogo/` (las sirve el propio servidor Node). Las
+que suban después desde el panel se guardan en el volumen (`UPLOAD_DIR`) y se sirven por
+`/fotos/*`; conviven sin problema porque la ficha guarda URLs.
 
 **El CSV no trae precios.** Todas entran con `precio = 0`, que el sitio muestra como
 "Consultar precio" con el botón mandando a WhatsApp en vez de al carrito. Apenas
@@ -224,31 +230,38 @@ por modelo de auto no encuentra nada hasta que las completen.
 3. **Logo.** `LogoChiply.astro` usa `public/logo-chiply.png`, recortado del mockup del
    cliente a resolución nativa 3x. Si llega el archivo de marca definitivo (vector o
    alta resolución), se reemplaza el PNG y no hay que tocar el componente ni sus usos.
-4. **Cloudflare.** La cuenta y el dominio van a nombre de Chiply (la Opción A del
-   presupuesto no incluye hosting). Falta crear D1 y R2 ahí y completar el
-   `database_id` de `wrangler.toml`.
+4. **Railway.** La cuenta y el dominio van a nombre de Chiply (la Opción A del
+   presupuesto no incluye hosting). Pasos abajo.
 
-## Deploy
+## Deploy en Railway
 
-```bash
-npm run build
-npx wrangler pages deploy dist --project-name=baterias-chiply
-```
+1. En Railway: **New Project → Deploy from GitHub repo** y elegir este repositorio
+   (rama `railway`).
+2. En el mismo proyecto: **New → Database → Add PostgreSQL**.
+3. En el servicio del sitio: **Settings → Volumes → New Volume**, punto de montaje
+   `/data`. **Sin volumen, las fotos que se suban desde el panel se pierden en cada
+   deploy.**
+4. En el servicio del sitio, pestaña **Variables**:
 
-Los dos secretos van por dashboard o CLI, nunca al repo:
+   | Variable | Valor |
+   |---|---|
+   | `DATABASE_URL` | `${{ Postgres.DATABASE_URL }}` (referencia al servicio de la base) |
+   | `ADMIN_PASSWORD` | la contraseña con la que entran a `/admin` |
+   | `ADMIN_SECRET` | un texto largo al azar: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` |
+   | `UPLOAD_DIR` | `/data/fotos` |
+   | `SITE_URL` | la URL pública, con `https://` (la de Railway o el dominio propio) |
 
-```bash
-npx wrangler pages secret put ADMIN_PASSWORD --project-name=baterias-chiply
-npx wrangler pages secret put ADMIN_SECRET --project-name=baterias-chiply
-```
+5. **Settings → Networking → Generate Domain** (o conectar el dominio propio).
+6. Deploy. Railway usa `railway.json` (build `npm run build`, arranque `npm start`,
+   healthcheck en `/`).
 
-Y el schema contra la base remota, una sola vez:
+**Importante:** `SITE_URL` tiene que estar cargada **antes** del build. Astro solo
+acepta pedidos del dominio declarado (`astro.config.mjs`, `security.allowedDomains`);
+con otro dominio el login y los guardados del panel devuelven 403. Si cambian el
+dominio después, hay que volver a desplegar con la `SITE_URL` nueva. Los dominios
+`*.up.railway.app` ya están permitidos.
 
-```bash
-npx wrangler d1 execute baterias-chiply --remote --file=./seed.sql
-```
-
-Y el catálogo, también una sola vez: `npm run catalogo:remote`.
+Los secretos nunca van al repo.
 
 ## Deuda conocida
 
@@ -258,6 +271,3 @@ Y el catálogo, también una sola vez: `npm run catalogo:remote`.
 - **Escala del catálogo.** Con más de ~80 baterías el HTML de la página empieza a pesar,
   porque van todas en el mismo documento. Ahí hay que reabrir la decisión de "una sola
   página".
-- El adaptador de Cloudflare avisa por un binding KV `SESSION` que no usamos (la sesión
-  del panel es una cookie firmada, no la API de sessions de Astro). Es informativo;
-  `forja-store` corre en producción con el mismo aviso.

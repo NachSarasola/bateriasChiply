@@ -6,7 +6,7 @@ const { SITE, ENTREGAS } = Astro.locals.config;
 ---
 
 {/* El script de abajo corre en el navegador y no puede importar data/config (depende
-    de D1, server-only). El número de WhatsApp le llega por data-* en vez de por import. */}
+    de la base, server-only). El número de WhatsApp le llega por data-* en vez de por import. */}
 <div
   data-cart-root
   data-whatsapp={SITE.whatsapp}
@@ -172,7 +172,7 @@ const { SITE, ENTREGAS } = Astro.locals.config;
   import { formatPrice } from '../lib/money';
 
   const root = document.querySelector<HTMLElement>('[data-cart-root]');
-  // No se puede importar data/config aca: corre en el navegador y ese modulo depende de D1.
+  // No se puede importar data/config aca: corre en el navegador y ese modulo depende de la base.
   const WHATSAPP = root?.dataset.whatsapp ?? '';
   const titulo = document.querySelector<HTMLElement>('[data-cart-titulo]');
   const pasoItems = document.querySelector<HTMLElement>('[data-paso="items"]');

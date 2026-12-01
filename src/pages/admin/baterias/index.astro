@@ -1,9 +1,9 @@
 ---
+import { db } from '../../../lib/db';
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { getAllBaterias, fotoPrincipal } from '../../../lib/catalog';
 import { formatPrice } from '../../../lib/money';
 
-const db = Astro.locals.runtime.env.DB;
 const baterias = await getAllBaterias(db);
 ---
 

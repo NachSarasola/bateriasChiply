@@ -11,3 +11,6 @@ dist/
 .DS_Store
 wrangler.preview.toml
 .claude/
+
+# Fotos subidas en local (en Railway viven en el volumen)
+data/

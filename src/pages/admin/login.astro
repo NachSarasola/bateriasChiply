@@ -6,7 +6,7 @@ import '../../styles/fuentes.css';
 // El middleware excluye esta ruta a proposito (si no, loopearia contra si misma).
 // Si ya hay sesion valida, no tiene sentido mostrar el formulario de nuevo.
 const cookie = leerCookie(Astro.request.headers.get('cookie'), 'sesion');
-const yaLogueado = await verificarSesion(cookie, Astro.locals.runtime.env.ADMIN_SECRET);
+const yaLogueado = await verificarSesion(cookie, process.env.ADMIN_SECRET ?? '');
 if (yaLogueado) return Astro.redirect('/admin/baterias');
 
 const error = Astro.url.searchParams.get('error') === '1';

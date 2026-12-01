@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getBateriaById } from '../../../../lib/catalog';
+import { db } from '../../../../lib/db';
 import {
   normalizarBateria,
   mensajeDeErrorDeGuardado,
@@ -11,14 +12,13 @@ const json = (datos: unknown, status = 200) =>
 
 export const GET: APIRoute = async (context) => {
   const id = Number(context.params.id);
-  const bateria = await getBateriaById(context.locals.runtime.env.DB, id);
+  const bateria = await getBateriaById(db, id);
   if (!bateria) return json({ error: 'No existe esa batería.' }, 404);
   return json({ bateria });
 };
 
 export const PUT: APIRoute = async (context) => {
   const id = Number(context.params.id);
-  const db = context.locals.runtime.env.DB;
 
   const existente = await getBateriaById(db, id);
   if (!existente) return json({ error: 'No existe esa batería.' }, 404);
@@ -31,16 +31,14 @@ export const PUT: APIRoute = async (context) => {
   // que son los nombres de columna. El id va como último marcador.
   const columnas = Object.keys(normalizada);
   const valores = Object.values(normalizada);
-  const asignaciones = columnas.map((col, i) => `${col} = ?${i + 1}`).join(', ');
+  const asignaciones = columnas.map((col, i) => `${col} = $${i + 1}`).join(', ');
 
   try {
-    await db
-      .prepare(
-        `UPDATE baterias SET ${asignaciones}, updated_at = datetime('now')
-         WHERE id = ?${columnas.length + 1}`,
-      )
-      .bind(...valores, id)
-      .run();
+    await db.run(
+      `UPDATE baterias SET ${asignaciones}, updated_at = now()
+       WHERE id = $${columnas.length + 1}`,
+      [...valores, id],
+    );
     return json({ ok: true });
   } catch (error) {
     return json({ error: mensajeDeErrorDeGuardado(error) }, 409);
@@ -49,13 +47,11 @@ export const PUT: APIRoute = async (context) => {
 
 export const DELETE: APIRoute = async (context) => {
   const id = Number(context.params.id);
-  const db = context.locals.runtime.env.DB;
 
   const existente = await getBateriaById(db, id);
   if (!existente) return json({ error: 'No existe esa batería.' }, 404);
 
-  // Las fotos en R2 no se borran aca: es espacio sin uso, no un costo (R2 free tier
-  // no cobra egress ni tiene limite bajo de storage a esta escala).
-  await db.prepare('DELETE FROM baterias WHERE id = ?1').bind(id).run();
+  // Las fotos subidas no se borran del volumen: es espacio sin uso, no un costo a esta escala.
+  await db.run('DELETE FROM baterias WHERE id = $1', [id]);
   return json({ ok: true });
 };

@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getAllBaterias } from '../../../lib/catalog';
+import { db } from '../../../lib/db';
 import {
   normalizarBateria,
   mensajeDeErrorDeGuardado,
@@ -9,8 +10,8 @@ import {
 const json = (datos: unknown, status = 200) =>
   new Response(JSON.stringify(datos), { status, headers: { 'Content-Type': 'application/json' } });
 
-export const GET: APIRoute = async (context) => {
-  const baterias = await getAllBaterias(context.locals.runtime.env.DB);
+export const GET: APIRoute = async () => {
+  const baterias = await getAllBaterias(db);
   return json({ baterias });
 };
 
@@ -26,18 +27,15 @@ export const POST: APIRoute = async (context) => {
   // valores siguen viajando por bind().
   const columnas = Object.keys(normalizada);
   const valores = Object.values(normalizada);
-  const marcadores = columnas.map((_, i) => `?${i + 1}`).join(', ');
+  const marcadores = columnas.map((_, i) => `$${i + 1}`).join(', ');
 
-  const db = context.locals.runtime.env.DB;
   try {
-    const resultado = await db
-      .prepare(
-        `INSERT INTO baterias (${columnas.join(', ')}, updated_at)
-         VALUES (${marcadores}, datetime('now'))`,
-      )
-      .bind(...valores)
-      .run();
-    return json({ id: resultado.meta.last_row_id }, 201);
+    const resultado = await db.run(
+      `INSERT INTO baterias (${columnas.join(', ')}, updated_at)
+       VALUES (${marcadores}, now()) RETURNING id`,
+      valores,
+    );
+    return json({ id: resultado.rows[0].id }, 201);
   } catch (error) {
     return json({ error: mensajeDeErrorDeGuardado(error) }, 409);
   }

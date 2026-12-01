@@ -1,12 +1,9 @@
-import type { D1Database } from '@cloudflare/workers-types';
+import type { Db } from './db';
 
-/** Reemplaza el import estático de textos.json: ahora es una tabla clave/valor en D1. */
-export async function cargarTextos(db: D1Database): Promise<Record<string, string>> {
-  const { results } = await db
-    .prepare('SELECT clave, valor FROM textos')
-    .all<{ clave: string; valor: string }>();
-
+/** Los textos editables del sitio: una tabla clave/valor en Postgres. */
+export async function cargarTextos(db: Db): Promise<Record<string, string>> {
+  const filas = await db.all<{ clave: string; valor: string }>('SELECT clave, valor FROM textos');
   const textos: Record<string, string> = {};
-  for (const fila of results) textos[fila.clave] = fila.valor;
+  for (const fila of filas) textos[fila.clave] = fila.valor;
   return textos;
 }

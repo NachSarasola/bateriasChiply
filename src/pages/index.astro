@@ -1,11 +1,11 @@
 ---
+import { db } from '../lib/db';
 import StoreLayout from '../layouts/StoreLayout.astro';
 import Beneficios from '../components/Beneficios.astro';
 import Catalogo from '../components/Catalogo.astro';
 import Donde from '../components/Donde.astro';
 import { getAllBaterias, fotoPrincipal, medidas } from '../lib/catalog';
 
-const db = Astro.locals.runtime.env.DB;
 const { SITE } = Astro.locals.config;
 
 // Una sola consulta para toda la página: el catálogo entero se renderiza acá y los
