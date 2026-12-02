@@ -8,10 +8,11 @@
 // (amarillo sobre negro, página gris), la misma que ya llevan impresas las
 // baterías físicas.
 //
-//   fondo de pagina      #BCBCBC     gris, no oscuro
+//   fondo de catalogo    #E4E4E4     gris claro, no oscuro
+//   fondo de "Donde"     #C9C9C9     el segundo tono: separa la seccion sin linea
 //   banda negra          #030303     header y footer, ancho completo (con brillo diagonal)
 //   tarjeta              #FFFFFF     radio 10px
-//   fila de spec resaltada #BCBCBC   el MISMO gris que el fondo de pagina, no un gris propio
+//   fila de spec resaltada #BCBCBC   gris propio, fijo contra el blanco de la tarjeta
 //   texto de specs        #000000    negro puro
 //   badge de garantia      #444444   gris carbon, no negro puro
 //   acento de marca        #FFF112   amarillo: SOLO sobre fondo oscuro (texto, iconos,
@@ -28,10 +29,21 @@ export default {
   theme: {
     extend: {
       colors: {
-        // El gris de pagina real del mockup. Reemplaza al fondo casi-negro que tenia
-        // el sitio antes: header y footer siguen oscuros, pero el cuerpo de la pagina
-        // es este gris, no negro.
-        pagina: '#BCBCBC',
+        // El cuerpo de la pagina va en gris (header y footer siguen oscuros), pero en
+        // DOS tonos y no en uno: el catalogo en el claro y "Donde encontrarnos" en el
+        // mas oscuro. El salto de tono es lo que separa las secciones -- antes era una
+        // linea de 1px sobre un gris continuo, que a 1920 no se leia como corte.
+        //
+        // El mockup traia un solo #BCBCBC para todo. Pedido del cliente: aclararlo. El
+        // par se movio junto hacia claro manteniendo el salto, asi la tarjeta blanca
+        // sigue siendo lo mas claro de la pantalla y el amarillo pega mas fuerte.
+        pagina: '#E4E4E4',
+        paginaAlt: '#C9C9C9',
+        // El #BCBCBC del mockup sobrevive aca y SOLO aca: la cebra de las filas de
+        // specs adentro de la tarjeta. Tiene que quedar fijo porque se mide contra el
+        // blanco de la tarjeta, no contra el fondo de la pagina -- atarlo a `pagina`
+        // era lo que hacia que aclarar el fondo borrara la tabla de specs.
+        cebra: '#BCBCBC',
         // Banda negra de header/footer (valor medido, no #000 puro) y sus variantes.
         carbon: '#030303',
         pizarra: '#262626',

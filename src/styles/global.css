@@ -185,12 +185,18 @@ select {
 /* Un bloque marcado como `escalonado` no se anima él: se animan sus hijos, cada
    uno con el retraso que le puso el servidor en `--retraso`. Es la diferencia
    entre una grilla que aparece de golpe y una que se arma en cascada. El retraso
-   es corto a propósito: la cascada tiene que leerse como una sola entrada. */
+   es corto a propósito: la cascada tiene que leerse como una sola entrada.
+
+   Acá la animación corre más corta que el reveal de un bloque suelto (260 contra
+   450) porque no corre sola: se le suma la cascada. A 450 la última tarjeta de la
+   primera pantalla terminaba de entrar a los 835ms y la grilla se leía arrastrada;
+   con 260 + 30ms por tarjeta cierra en 470. Un bloque suelto no compite con nada y
+   se queda en 450. */
 [data-reveal='escalonado'].visto {
   animation: none;
 }
 [data-reveal='escalonado'].visto > * {
-  animation: aparece 450ms cubic-bezier(0.2, 0, 0.2, 1) both;
+  animation: aparece 260ms cubic-bezier(0.2, 0, 0.2, 1) both;
   animation-delay: var(--retraso, 0ms);
 }
 

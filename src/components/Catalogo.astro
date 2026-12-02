@@ -39,7 +39,11 @@ const ICONOS_TIPO: Record<string, string> = {
 
 {/* Aire entre el bloque negro de arriba (header + beneficios) y el titulo: sin
     esa franja de gris, el titulo se lee pegado a la banda. */}
-<section id="catalogo" class="pb-14 pt-8 md:pb-20 md:pt-10">
+{/* El tono va escrito en la seccion y no heredado del body: el cuerpo de la pagina
+    son dos grises (este claro y el mas oscuro de "Donde") y el salto entre ellos es
+    lo que separa las secciones. Si uno de los dos se hereda, el par no se lee junto
+    al leer el codigo. */}
+<section id="catalogo" class="bg-pagina pb-14 pt-8 md:pb-20 md:pt-10">
   <div class="mx-auto max-w-shell px-4 sm:px-6 lg:px-10 xl:px-14" data-catalogo data-visibles={VISIBLES}>
     <div class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
       <div class="shrink-0">
@@ -102,10 +106,23 @@ const ICONOS_TIPO: Record<string, string> = {
             {/* El anillo de foco va en el contenedor y no en el input: el input
                 es un rectangulo adentro de una capsula recortada, asi que su
                 anillo aparecia cortado en las cuatro esquinas. Aca sigue la
-                forma de la pildora. */}
+                forma de la pildora.
+
+                Va POR FUERA y no `ring-inset`. Con el anillo adentro, el fondo
+                negro del contenedor sigue siendo el pixel mas externo de la
+                capsula: el navegador antialiasa el fondo y el anillo por
+                separado y en las curvas de los extremos el negro asoma por
+                afuera del amarillo. Es el mismo problema que ya tenia
+                `.btn-relleno` en global.css. Contra el gris viejo (#BCBCBC) ese
+                halo no se distinguia; con el gris claro de ahora si. Afuera, el
+                amarillo es el borde de la capsula y abajo no queda nada oscuro.
+
+                El `mr-0.5` es el lugar donde apoyar esos 2px: la fila de filtros
+                es un `overflow-x-auto`, que recorta en los dos ejes aunque no
+                haya scroll, y el buscador va pegado al borde derecho. */}
             <div
               data-buscador-wrap
-              class="relative h-10 w-10 shrink-0 overflow-hidden rounded-full bg-carbon transition-[width] duration-300 ease-out focus-within:ring-2 focus-within:ring-inset focus-within:ring-amarillo"
+              class="relative mr-0.5 h-10 w-10 shrink-0 overflow-hidden rounded-full bg-carbon transition-[width] duration-300 ease-out focus-within:ring-2 focus-within:ring-amarillo"
             >
               <input
                 type="search"

@@ -2,7 +2,10 @@
 import { LOCALES_CHIPLY, CIUDADES_CON_LOCALES } from '../data/locales';
 ---
 
-<section id="donde" class="border-t border-black/10 py-10 md:py-14">
+{/* El segundo gris del cuerpo. Reemplaza al `border-t` que separaba esta seccion del
+    catalogo: una linea de 1px encima de un cambio de tono se lee como un borde mal
+    puesto, no como un corte. */}
+<section id="donde" class="bg-paginaAlt py-10 md:py-14">
   <div class="mx-auto max-w-shell px-4 sm:px-6 lg:px-10 xl:px-14">
     {/* Solo el titulo: el WhatsApp de la central vive en el header, donde esta
         siempre a mano, y cada local tiene el suyo en su tarjeta. Repetirlo aca
