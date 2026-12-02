@@ -11,7 +11,7 @@ las rutas públicas y todo el diseño.
 
 | | |
 |---|---|
-| Framework | Astro 6, `output: 'server'` |
+| Framework | Astro 7, `output: 'server'` (Node ≥ 22.23.4) |
 | Estilos | Tailwind 3, tokens en `tailwind.config.mjs` |
 | Hosting | Railway (Node, `@astrojs/node` standalone) |
 | Base | Postgres (`baterias`, `textos`) |
@@ -189,7 +189,7 @@ no `text-tarjeta`).
 
 ### Catálogo real
 
-`catalogo.sql` y `public/catalogo/` salen de `scripts/importar-catalogo.py`, que lee
+`db/catalogo.sql` y `public/catalogo/` salen de `scripts/importar-catalogo.py`, que lee
 `../Galeria de baterias/Catalogo-Baterias-Chiply - Baterias.csv` y las 82 fotos
 originales (JPG de 14 MB, verticales, sobre telgopor). El script:
 
@@ -197,7 +197,7 @@ originales (JPG de 14 MB, verticales, sobre telgopor). El script:
 - recorta cada foto alrededor de la batería y la lleva a 5:4, que es el aspect de la
   tarjeta; guarda `<slug>-N.webp` (1000px) y `-sm.webp` (500px), la misma convención
   que usa el uploader del panel. 1,2 GB quedan en 8 MB;
-- genera `INSERT OR IGNORE`: correrlo dos veces no pisa lo que Chiply haya editado.
+- genera `INSERT ... ON CONFLICT DO NOTHING`: correrlo dos veces no pisa lo que Chiply haya editado.
 
 El recorte no es un bbox ingenuo de píxeles oscuros: eso cortaba la batería en más de
 la mitad de las fotos (una sombra sobre el telgopor se pegaba al cuerpo oscuro y corría
@@ -236,7 +236,7 @@ por modelo de auto no encuentra nada hasta que las completen.
 ## Deploy en Railway
 
 1. En Railway: **New Project → Deploy from GitHub repo** y elegir este repositorio
-   (rama `railway`).
+   (rama `astro7`).
 2. En el mismo proyecto: **New → Database → Add PostgreSQL**.
 3. En el servicio del sitio: **Settings → Volumes → New Volume**, punto de montaje
    `/data`. **Sin volumen, las fotos que se suban desde el panel se pierden en cada

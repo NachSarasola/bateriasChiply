@@ -3,7 +3,7 @@ Importa el catalogo real de Chiply: lee el CSV, procesa las fotos y genera el SQ
 
 Salidas (todas dentro de chiply-store):
   public/catalogo/<slug>-1.webp, -1-sm.webp, -2.webp, -2-sm.webp
-  catalogo.sql   (INSERT OR IGNORE: no pisa lo que ya este cargado en el panel)
+  db/catalogo.sql   (ON CONFLICT DO NOTHING: no pisa lo que ya este cargado en el panel)
 
 Las fotos vienen en 4128x6192 (celular, vertical) sobre telgopor claro, con la
 bateria en el tercio central. Se recorta alrededor de la bateria (bbox de pixeles
@@ -26,7 +26,7 @@ GALERIA = Path(__file__).resolve().parents[2] / "Galeria de baterias"
 CSV = GALERIA / "Catalogo-Baterias-Chiply - Baterias.csv"
 STORE = Path(__file__).resolve().parents[1]
 OUT_IMG = STORE / "public" / "catalogo"
-OUT_SQL = STORE / "catalogo.sql"
+OUT_SQL = STORE / "db" / "catalogo.sql"
 
 ASPECT = 5 / 4
 ANCHO_GRANDE = 1000
@@ -298,23 +298,22 @@ def main() -> None:
     cabecera = """-- Catalogo real de Chiply, generado desde
 -- "Galeria de baterias/Catalogo-Baterias-Chiply - Baterias.csv" (41 baterias).
 --
---   npm run catalogo:local     (desarrollo)
---   npm run catalogo:remote    (produccion, una vez)
+-- Lo carga src/lib/db.ts (ensureSchema) solo si la tabla baterias esta vacia.
 --
--- INSERT OR IGNORE a proposito: si una bateria ya existe (mismo codigo o slug) se
+-- ON CONFLICT DO NOTHING a proposito: si una bateria ya existe (mismo codigo o slug) se
 -- deja como esta, asi no se pisan los precios ni las fotos que Chiply haya cargado
 -- desde el panel. Para regenerar de cero en local, antes: DELETE FROM baterias.
 --
 -- Lo que el CSV NO trae y queda para el panel: precio (va en 0 = "consultar"),
 -- aplicacion (que vehiculos la llevan), borne y descripcion.
 
-INSERT OR IGNORE INTO baterias
+INSERT INTO baterias
   (codigo, slug, nombre, marca, tipo, tipo_nombre, aplicacion, precio, precio_tachado,
    tension, capacidad_ah, reserva_rc, cca, garantia_meses, largo_mm, ancho_mm, alto_mm,
    borne, libre_mantenimiento, imagenes, descripcion, destacado, stock)
 VALUES
 """
-    OUT_SQL.write_text(cabecera + ",\n".join(inserts) + ";\n", encoding="utf-8")
+    OUT_SQL.write_text(cabecera + ",\n".join(inserts) + "\nON CONFLICT DO NOTHING;\n", encoding="utf-8")
     print(f"SQL: {len(inserts)} baterias -> {OUT_SQL}")
     if sin_fotos:
         print("SIN FOTOS:", sin_fotos)

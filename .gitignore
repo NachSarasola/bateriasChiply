@@ -3,13 +3,13 @@ dist/
 .astro/
 .env
 .env.local
-.dev.vars
 
-# Estado local de D1/R2 simulados por Miniflare.
+# Restos de la etapa Cloudflare: siguen en copias viejas del repo y .dev.vars trae secretos.
+.dev.vars
 .wrangler/
+
 *.log
 .DS_Store
-wrangler.preview.toml
 .claude/
 
 # Fotos subidas en local (en Railway viven en el volumen)
