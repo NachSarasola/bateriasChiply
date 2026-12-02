@@ -13,6 +13,6 @@ dist/
 .claude/
 
 # Fotos subidas en local (en Railway viven en el volumen)
-data/
+/data/
 __pycache__/
 *.pyc
