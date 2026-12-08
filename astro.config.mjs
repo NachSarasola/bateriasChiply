@@ -3,9 +3,9 @@ import tailwind from '@astrojs/tailwind';
 import cloudflare from '@astrojs/cloudflare';
 
 export default defineConfig({
-  // Dominio definitivo pendiente: lo compra Chiply (la Opcion A del presupuesto no
-  // incluye dominio ni hosting). Hasta entonces el sitio vive en el .pages.dev.
-  site: 'https://baterias-chiply.pages.dev',
+  // Dominio de Chiply (registrado en NIC Argentina). Arma las URLs absolutas de la
+  // imagen para compartir y del JSON-LD. Ver README > Dominio.
+  site: 'https://chiplybaterias.com.ar',
   integrations: [tailwind()],
 
   // El sitio publico es una sola pagina, asi que no hay nada que prefetchear entre

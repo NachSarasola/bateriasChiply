@@ -1,5 +1,5 @@
 ---
-import { descuento, fotoPrincipal, srcSet, textoBuscable, type Bateria } from '../lib/catalog';
+import { descuento, fotoPrincipal, srcSet, textoBuscable, clavesVehiculos, type Bateria } from '../lib/catalog';
 import { BTN_NEGRO } from '../lib/ui';
 
 interface Props {
@@ -61,6 +61,7 @@ const item = {
   data-bateria
   data-tipo={b.tipo}
   data-buscar={textoBuscable(b)}
+  data-vehiculos={clavesVehiculos(b)}
   data-stock={b.stock ? '1' : '0'}
   style={`--retraso: ${retraso}`}
   class:list={[

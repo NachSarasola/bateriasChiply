@@ -1,5 +1,6 @@
 ---
 import BateriaCard from './BateriaCard.astro';
+import BuscadorVehiculo from './BuscadorVehiculo.astro';
 import { getTipos, type Bateria } from '../lib/catalog';
 import { whatsappLink, buildGeneralMessage } from '../lib/whatsapp';
 
@@ -110,8 +111,8 @@ const ICONOS_TIPO: Record<string, string> = {
               <input
                 type="search"
                 data-buscador
-                placeholder="Código o medida..."
-                aria-label="Buscar batería por código o medida"
+                placeholder="Código, medida o auto..."
+                aria-label="Buscar batería por código, medida o vehículo"
                 class="h-10 w-full bg-transparent pl-4 pr-11 text-base text-amarillo outline-none placeholder:text-amarillo/60 sm:text-sm"
               />
               <button
@@ -139,6 +140,8 @@ const ICONOS_TIPO: Record<string, string> = {
         </div>
       )}
     </div>
+
+    <BuscadorVehiculo baterias={baterias} />
 
     {
       baterias.length === 0 ? (
@@ -210,6 +213,22 @@ const ICONOS_TIPO: Record<string, string> = {
     let tipo = 'todos';
     let texto = '';
     let expandido = false;
+    /** Selección del buscador por vehículo, en claves: ['toyota', 'corolla', '1-8']. */
+    let vehiculo: [string, string, string] = ['', '', ''];
+    let vehiculoNombre = '';
+
+    /** La tarjeta sirve si alguno de sus vehículos coincide; motor vacío = todas. */
+    function coincideVehiculo(tarjeta: HTMLElement): boolean {
+      const [ma, mo, mot] = vehiculo;
+      if (!ma) return true;
+      return (tarjeta.dataset.vehiculos ?? '')
+        .split(' ')
+        .filter(Boolean)
+        .some((entrada) => {
+          const [a, b, c] = entrada.split('|');
+          return a === ma && (!mo || b === mo) && (!mot || !c || c === mot);
+        });
+    }
 
     const sinAcentos = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
@@ -225,7 +244,7 @@ const ICONOS_TIPO: Record<string, string> = {
     function aplicar(primera = false): void {
       // Con filtro o búsqueda activa no hay recorte: si alguien buscó "moto" quiere
       // ver las cinco motos, no ocho de ellas y un botón.
-      const filtrando = tipo !== 'todos' || texto.length > 0;
+      const filtrando = tipo !== 'todos' || texto.length > 0 || vehiculo[0] !== '';
       // "12 x 65" es una medida, no tres palabras: se pega antes de partir en
       // terminos. Sin esto, cada digito suelto matcheaba media tabla.
       const termino = sinAcentos(texto.toLowerCase())
@@ -240,7 +259,7 @@ const ICONOS_TIPO: Record<string, string> = {
         // Todas las palabras tienen que estar: "12x65 reforzada" no puede traer
         // cualquier cosa que tenga "reforzada".
         const coincideTexto = palabras.every((p) => buscable.includes(p));
-        const pasa = coincideTipo && coincideTexto;
+        const pasa = coincideTipo && coincideTexto && coincideVehiculo(tarjeta);
 
         const recortada = !filtrando && !expandido && visibles >= tope;
         const mostrar = pasa && !recortada;
@@ -257,7 +276,8 @@ const ICONOS_TIPO: Record<string, string> = {
       }
 
       if (contador) {
-        contador.textContent = `${visibles} ${visibles === 1 ? 'batería' : 'baterías'}`;
+        const cuantas = `${visibles} ${visibles === 1 ? 'batería' : 'baterías'}`;
+        contador.textContent = vehiculoNombre ? `${cuantas} para ${vehiculoNombre}` : cuantas;
       }
       vacio?.classList.toggle('hidden', visibles > 0);
       if (verMas) {
@@ -355,6 +375,95 @@ const ICONOS_TIPO: Record<string, string> = {
       expandido = true;
       aplicar();
     });
+
+    // ---- Buscador por vehículo (marca → modelo → motor) ----
+    interface Opcion {
+      clave: string;
+      nombre: string;
+    }
+    interface Marca extends Opcion {
+      modelos: (Opcion & { motores: Opcion[] })[];
+    }
+    const panelV = raiz.querySelector<HTMLElement>('[data-buscador-vehiculo]');
+    if (panelV) {
+      const arbol = JSON.parse(panelV.querySelector('[data-v-arbol]')?.textContent ?? '[]') as Marca[];
+      const selMarca = panelV.querySelector<HTMLSelectElement>('[data-v="marca"]')!;
+      const selModelo = panelV.querySelector<HTMLSelectElement>('[data-v="modelo"]')!;
+      const selMotor = panelV.querySelector<HTMLSelectElement>('[data-v="motor"]')!;
+      const limpiar = panelV.querySelector<HTMLButtonElement>('[data-v-limpiar]');
+      const GUARDADO = 'chiply-vehiculo';
+
+      const llenar = (sel: HTMLSelectElement, opciones: Opcion[], vacio: string) => {
+        sel.replaceChildren(new Option(vacio, ''), ...opciones.map((o) => new Option(o.nombre, o.clave)));
+        sel.disabled = opciones.length === 0;
+      };
+
+      function actualizar(): void {
+        const marca = arbol.find((m) => m.clave === selMarca.value);
+        const modelo = marca?.modelos.find((m) => m.clave === selModelo.value);
+        const motor = modelo?.motores.find((m) => m.clave === selMotor.value);
+        vehiculo = [marca?.clave ?? '', modelo?.clave ?? '', motor?.clave ?? ''];
+        vehiculoNombre = [marca?.nombre, modelo?.nombre, motor?.nombre].filter(Boolean).join(' ');
+        limpiar?.classList.toggle('hidden', !marca);
+        aplicar();
+
+        // El vehículo elegido acá completa el campo "Tu vehículo" del pedido, si
+        // la persona todavía no escribió nada ahí.
+        const campo = document.querySelector<HTMLInputElement>('input[name="vehiculo"]');
+        if (campo && (!campo.value || campo.dataset.auto === '1')) {
+          campo.value = modelo ? vehiculoNombre : '';
+          campo.dataset.auto = '1';
+          campo.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        try {
+          localStorage.setItem(GUARDADO, JSON.stringify(vehiculo));
+        } catch {}
+      }
+
+      // Si la persona escribe a mano en "Tu vehículo", eso manda: no se pisa más.
+      document.addEventListener('input', (e) => {
+        const t = e.target as HTMLInputElement;
+        if (e.isTrusted && t.name === 'vehiculo') delete t.dataset.auto;
+      });
+
+      selMarca.addEventListener('change', () => {
+        const marca = arbol.find((m) => m.clave === selMarca.value);
+        llenar(selModelo, marca?.modelos ?? [], 'Modelo');
+        llenar(selMotor, [], 'Motor (opcional)');
+        actualizar();
+        if (marca) selModelo.focus();
+      });
+      selModelo.addEventListener('change', () => {
+        const marca = arbol.find((m) => m.clave === selMarca.value);
+        const modelo = marca?.modelos.find((m) => m.clave === selModelo.value);
+        llenar(selMotor, modelo?.motores ?? [], 'Motor (opcional)');
+        actualizar();
+      });
+      selMotor.addEventListener('change', actualizar);
+      limpiar?.addEventListener('click', () => {
+        selMarca.value = '';
+        llenar(selModelo, [], 'Modelo');
+        llenar(selMotor, [], 'Motor (opcional)');
+        actualizar();
+      });
+
+      // Vuelve con el vehículo que eligió la última vez.
+      try {
+        const [ma, mo, mot] = JSON.parse(localStorage.getItem(GUARDADO) ?? '[]') as string[];
+        const marca = arbol.find((m) => m.clave === ma);
+        if (marca) {
+          selMarca.value = ma;
+          llenar(selModelo, marca.modelos, 'Modelo');
+          const modelo = marca.modelos.find((m) => m.clave === mo);
+          if (modelo) {
+            selModelo.value = mo;
+            llenar(selMotor, modelo.motores, 'Motor (opcional)');
+            if (modelo.motores.some((m) => m.clave === mot)) selMotor.value = mot;
+          }
+          actualizar();
+        }
+      } catch {}
+    }
 
     aplicar(true);
   }

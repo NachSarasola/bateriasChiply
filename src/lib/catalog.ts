@@ -21,6 +21,7 @@ export interface Bateria {
   tipoNombre: string;
   /** "T/Corolla - Ecosport - Gol Trend". */
   aplicacion: string;
+  vehiculos: Vehiculo[];
   precio: number;
   precioTachado: number | null;
   tension: number;
@@ -40,6 +41,13 @@ export interface Bateria {
   stock: boolean;
 }
 
+/** Un vehículo que lleva esta batería. `motor` vacío = cualquier cilindrada del modelo. */
+export interface Vehiculo {
+  marca: string;
+  modelo: string;
+  motor: string;
+}
+
 export interface Tipo {
   slug: string;
   nombre: string;
@@ -55,6 +63,7 @@ interface FilaBateria {
   tipo: string;
   tipo_nombre: string;
   aplicacion: string;
+  vehiculos?: string;
   precio: number;
   precio_tachado: number | null;
   tension: number;
@@ -73,6 +82,20 @@ interface FilaBateria {
   stock: number;
 }
 
+function parseVehiculos(crudo: string | undefined): Vehiculo[] {
+  try {
+    const lista = JSON.parse(crudo || '[]');
+    return Array.isArray(lista) ? lista.filter((v) => v && v.marca && v.modelo) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** "Toyota Corolla 1.8" */
+export function nombreVehiculo(v: Vehiculo): string {
+  return [v.marca, v.modelo, v.motor].filter(Boolean).join(' ');
+}
+
 function parseFila(fila: FilaBateria): Bateria {
   return {
     id: fila.id,
@@ -83,6 +106,7 @@ function parseFila(fila: FilaBateria): Bateria {
     tipo: fila.tipo,
     tipoNombre: fila.tipo_nombre === 'Maquinarias y tractores' ? 'Maquinarias y Tractores' : fila.tipo_nombre,
     aplicacion: fila.aplicacion,
+    vehiculos: parseVehiculos(fila.vehiculos),
     precio: fila.precio,
     precioTachado: fila.precio_tachado,
     tension: fila.tension,
@@ -187,6 +211,8 @@ export function textoBuscable(b: Bateria): string {
     b.nombre,
     b.marca,
     b.tipoNombre,
+    b.aplicacion,
+    b.vehiculos.map(nombreVehiculo).join(' '),
     b.descripcion,
     b.capacidadAh ? `${b.capacidadAh} ${b.capacidadAh}ah` : '',
     b.cca ? `${b.cca}cca` : '',
@@ -212,4 +238,62 @@ export function srcSet(foto: string): string | undefined {
   if (!foto.endsWith('.webp')) return undefined;
   const chica = foto.replace(/\.webp$/, '-sm.webp');
   return `${chica} 500w, ${foto} 1000w`;
+}
+
+/** Lo que el formulario del panel necesita para autocompletar, sacado del catálogo. */
+export function sugerenciasPanel(baterias: Bateria[]) {
+  return {
+    tipos: getTipos(baterias).map((t) => t.nombre),
+    marcas: [...new Set(baterias.map((b) => b.marca).filter(Boolean))].sort(),
+    vehiculosCargados: baterias.flatMap((b) => b.vehiculos),
+  };
+}
+
+const claveParte = (texto: string) =>
+  sinAcentos(texto.trim().toLowerCase()).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/**
+ * Lo que viaja en `data-vehiculos` de cada tarjeta: "toyota|corolla|1-8 vw|gol|".
+ * El script del catálogo compara contra la selección del buscador por vehículo.
+ */
+export function clavesVehiculos(b: Bateria): string {
+  return b.vehiculos.map((v) => [v.marca, v.modelo, v.motor].map(claveParte).join('|')).join(' ');
+}
+
+export interface OpcionVehiculo {
+  clave: string;
+  nombre: string;
+}
+
+/**
+ * El árbol marca → modelo → motores para los tres desplegables del buscador, armado
+ * con los vehículos que Chiply cargó en todo el catálogo. Ordenado alfabéticamente.
+ */
+export function arbolVehiculos(baterias: Bateria[]) {
+  const marcas = new Map<string, { nombre: string; modelos: Map<string, { nombre: string; motores: Map<string, string> }> }>();
+  for (const b of baterias) {
+    for (const v of b.vehiculos) {
+      const km = claveParte(v.marca);
+      const marca = marcas.get(km) ?? { nombre: v.marca, modelos: new Map() };
+      marcas.set(km, marca);
+      const kmo = claveParte(v.modelo);
+      const modelo = marca.modelos.get(kmo) ?? { nombre: v.modelo, motores: new Map() };
+      marca.modelos.set(kmo, modelo);
+      if (v.motor) modelo.motores.set(claveParte(v.motor), v.motor);
+    }
+  }
+  const orden = (a: OpcionVehiculo, b: OpcionVehiculo) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true });
+  return [...marcas.entries()]
+    .map(([clave, m]) => ({
+      clave,
+      nombre: m.nombre,
+      modelos: [...m.modelos.entries()]
+        .map(([clave, mo]) => ({
+          clave,
+          nombre: mo.nombre,
+          motores: [...mo.motores.entries()].map(([clave, nombre]) => ({ clave, nombre })).sort(orden),
+        }))
+        .sort(orden),
+    }))
+    .sort(orden);
 }

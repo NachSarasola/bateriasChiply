@@ -14,22 +14,22 @@ que no trabaje en el local: con esa clave se puede cambiar cualquier precio.
 
 **Baterías → Nueva batería.**
 
-Lo único obligatorio es **código, nombre, tipo y precio**. Todo el resto podés dejarlo
-vacío y completarlo después: lo que quede en blanco no aparece en la ficha, no se ve
-un hueco.
+Lo único obligatorio es **código y tipo**. Si no ponés precio, la página muestra
+"Consultar". El nombre se arma solo (marca + código). Todo el resto podés dejarlo
+vacío y completarlo después: lo que quede en blanco no aparece en la ficha.
 
 Un par de campos que conviene entender:
 
 - **Código.** El que te piden por teléfono: `12X65`, `PRO90`. Va arriba de todo en la
   tarjeta y es por donde más busca la gente.
-- **Tipo.** Es lo que arma los botones de filtro (Automóviles, Motos, etc.). Si
-  escribís uno nuevo, se crea el filtro solo. Ojo con escribirlo distinto dos veces
-  ("Motos" y "motos" arman dos botones); por eso el campo te sugiere los que ya usaste.
-- **Aplicación.** Los vehículos que la llevan: `T/Corolla - Ecosport - Gol Trend`.
-  Cuantos más modelos pongas, más gente la encuentra — el buscador mira este campo.
+- **Tipo.** Tocás uno de los botones. Si necesitás uno nuevo, **+ Otro** y lo escribís.
+- **Vehículos que la llevan.** Marca, modelo y motor, y **Enter** (o *Agregar*). La
+  marca queda puesta para cargar el próximo modelo enseguida. Motor vacío = todas las
+  versiones; varios a la vez separados por coma: `1.6, 1.8`. Con esto funciona el
+  buscador "¿Qué batería lleva tu vehículo?" de la página.
 - **Borne positivo.** Si sabés de qué lado va, ponelo. Viaja hasta el mensaje de
   WhatsApp del pedido, así no se manda una con los bornes al revés.
-- **Destacada.** La que aparece en la foto grande de arriba de todo.
+- **Destacada.** Aparece primero en el catálogo.
 
 ## Las 41 baterías ya cargadas
 
@@ -40,19 +40,20 @@ saben ustedes:
   botón que abre WhatsApp. Cuando le pongan precio a una, aparece el botón de agregar
   al carrito. Pueden ir de a una: las que tengan precio se venden con carrito y las
   demás siguen en "consultar".
-- **Aplicación.** Qué vehículos lleva cada una. Es lo que hace que alguien que escribe
-  "Corolla" en el buscador encuentre algo.
+- **Vehículos.** Qué autos lleva cada una. En la lista, el botón **Sin vehículos** te
+  muestra cuáles faltan.
 
 ## Cambiar un precio
 
-**Baterías**, clic en la que sea, cambiás el número, **Guardar cambios**. Listo.
+En la lista de **Baterías**, escribí el precio en el casillero de la derecha y
+apretá Enter. Se guarda en el momento, sin entrar a la ficha.
 
 Si querés mostrar una oferta, poné el precio nuevo en *Precio* y el viejo en *Precio
-tachado*: la tarjeta calcula sola el porcentaje de descuento y lo muestra.
+anterior* (dentro de *Ficha técnica*): la tarjeta calcula sola el porcentaje de descuento y lo muestra.
 
 ## Cuando se te acaba una
 
-No la borres: tildá **Sin stock**. La batería sigue apareciendo pero con el cartel y
+No la borres: en la lista, apagá el interruptor amarillo de esa batería. La batería sigue apareciendo pero con el cartel y
 sin el botón de agregar. Sirve igual, porque el cliente confirma que esa es la medida
 que necesita y te escribe para preguntar cuándo entra.
 

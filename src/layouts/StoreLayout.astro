@@ -6,6 +6,7 @@ import MobileCartBar from '../components/MobileCartBar.astro';
 import CartFab from '../components/CartFab.astro';
 import '../styles/fuentes.css';
 import '../styles/global.css';
+import { FONDO, FONDOS, type Fondo } from '../data/fondo';
 
 const { SITE } = Astro.locals.config;
 
@@ -15,6 +16,8 @@ interface Props {
 }
 
 const { title, description = SITE.descripcion } = Astro.props;
+const pedido = Astro.url.searchParams.get('fondo') as Fondo | null;
+const fondo = pedido && FONDOS.includes(pedido) ? pedido : FONDO;
 const pageTitle = title ? `${title} | ${SITE.nombre}` : `${SITE.nombre} — ${SITE.tagline}`;
 ---
 
@@ -40,7 +43,7 @@ const pageTitle = title ? `${title} | ${SITE.nombre}` : `${SITE.nombre} — ${SI
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
   </head>
-  <body class="flex min-h-screen flex-col bg-pagina font-sans text-tinta antialiased">
+  <body data-fondo={fondo} class="flex min-h-screen flex-col bg-pagina font-sans text-tinta antialiased">
     <Nav />
     <main class="flex-1">
       <slot />

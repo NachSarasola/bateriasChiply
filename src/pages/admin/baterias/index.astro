@@ -1,73 +1,219 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import { getAllBaterias, fotoPrincipal } from '../../../lib/catalog';
-import { formatPrice } from '../../../lib/money';
 
 const db = Astro.locals.runtime.env.DB;
-const baterias = await getAllBaterias(db);
+const baterias = (await getAllBaterias(db)).sort((a, b) => a.codigo.localeCompare(b.codigo, 'es', { numeric: true }));
+
+/*
+ * La lista es donde se hace el 90% del trabajo diario: cambiar un precio o marcar
+ * que se agotó. Por eso esas dos cosas se editan acá mismo, sin abrir la ficha.
+ * Los filtros rápidos muestran qué falta completar (sin precio, sin vehículos).
+ */
+const filtros = [
+  { id: 'todas', texto: 'Todas', cantidad: baterias.length },
+  { id: 'sin-precio', texto: 'Sin precio', cantidad: baterias.filter((b) => !b.precio).length },
+  { id: 'sin-vehiculos', texto: 'Sin vehículos', cantidad: baterias.filter((b) => !b.vehiculos.length).length },
+  { id: 'sin-stock', texto: 'Sin stock', cantidad: baterias.filter((b) => !b.stock).length },
+];
 ---
 
 <AdminLayout title="Baterías">
-  <div class="flex flex-wrap items-center gap-3 pb-5">
-    <input
-      type="search"
-      data-filtro
-      placeholder={`Buscar entre ${baterias.length} baterías`}
-      class="min-w-0 flex-1 rounded-fila border border-white/15 bg-admin-campo px-3 py-3 text-[15px] text-white outline-none focus:border-amarillo"
-    />
-    <a
-      href="/admin/baterias/nueva"
-      class="rounded-card bg-amarillo px-5 py-3 text-sm font-bold text-carbon transition-colors hover:bg-amarilloOscuro"
-    >
-      Nueva batería
-    </a>
-  </div>
+  <a
+    slot="acciones"
+    href="/admin/baterias/nueva"
+    class="ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-amarillo px-5 text-sm font-bold text-carbon transition-colors hover:bg-amarilloOscuro"
+  >
+    <span class="text-lg leading-none">+</span> Nueva
+  </a>
 
   {
     baterias.length === 0 ? (
-      <p class="rounded-card border border-white/10 bg-admin-panel py-16 text-center text-[15px] text-plata/60">
-        Todavía no cargaste ninguna batería.
-      </p>
+      <div class="rounded-card border border-dashed border-white/15 py-16 text-center">
+        <p class="text-[15px] text-plata/60">Todavía no hay baterías.</p>
+        <a href="/admin/baterias/nueva" class="mt-4 inline-block font-bold text-amarillo underline">
+          Cargar la primera
+        </a>
+      </div>
     ) : (
-      <div class="divide-y divide-white/10 overflow-hidden rounded-card border border-white/10 bg-admin-panel">
-        {baterias.map((b) => (
-          <a
-            href={`/admin/baterias/${b.id}`}
-            data-fila={`${b.codigo} ${b.nombre} ${b.aplicacion ?? ''}`.toLowerCase()}
-            class="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-white/5">
-            <img
-              src={fotoPrincipal(b)}
-              alt=""
-              width="56"
-              height="56"
-              class="h-14 w-14 shrink-0 rounded-fila border border-white/10 bg-white/5 p-1 object-contain"
+      <div data-lista>
+        <div class="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center">
+          <div class="relative flex-1">
+            <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-plata/40" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+              <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <input
+              type="search"
+              data-buscar
+              placeholder="Buscar código, marca o vehículo"
+              aria-label="Buscar batería"
+              class="h-11 w-full rounded-full border border-white/15 bg-admin-campo pl-10 pr-4 text-[15px] text-white outline-none placeholder:text-plata/40 focus:border-amarillo"
             />
-            <div class="min-w-0 flex-1">
-              <p class="truncate text-[15px] font-bold text-white">
-                {b.codigo} · {b.nombre}
-              </p>
-              <p class="truncate text-xs text-plata/70">
-                {b.tipoNombre}
-                {b.aplicacion && ` · ${b.aplicacion}`}
-                {!b.stock && ' · SIN STOCK'}
-              </p>
-            </div>
-            <p class="precio shrink-0 text-[15px] font-bold text-amarillo">{formatPrice(b.precio)}</p>
-          </a>
-        ))}
+          </div>
+          <div class="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="group" aria-label="Filtrar">
+            {
+              filtros.map((f, i) => (
+                <button
+                  type="button"
+                  data-filtro={f.id}
+                  aria-pressed={i === 0 ? 'true' : 'false'}
+                  class="h-9 shrink-0 rounded-full border border-white/15 px-3.5 text-[13px] font-semibold text-plata/70 transition-colors hover:border-white/40 aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-carbon"
+                >
+                  {f.texto} <span class="tabular-nums opacity-60">{f.cantidad}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <ul class="divide-y divide-white/[0.07] overflow-hidden rounded-card border border-white/10 bg-admin-panel">
+          {baterias.map((b) => (
+            <li
+              data-fila
+              data-id={b.id}
+              data-texto={`${b.codigo} ${b.nombre} ${b.marca} ${b.tipoNombre} ${b.vehiculos.map((v) => `${v.marca} ${v.modelo}`).join(' ')}`.toLowerCase()}
+              data-sin-precio={!b.precio ? '1' : undefined}
+              data-sin-vehiculos={!b.vehiculos.length ? '1' : undefined}
+              data-sin-stock={!b.stock ? '1' : undefined}
+              class="group relative grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 px-3 py-2.5 transition-colors hover:bg-white/[0.03] sm:grid-cols-[3rem_minmax(0,1fr)_9rem_auto_1.25rem] sm:px-4"
+            >
+              <img
+                src={fotoPrincipal(b)}
+                alt=""
+                width="48"
+                height="48"
+                loading="lazy"
+                class="h-12 w-12 rounded-fila bg-white object-contain p-0.5"
+              />
+              <a href={`/admin/baterias/${b.id}`} class="min-w-0 after:absolute after:inset-0 after:content-['']">
+                <p class="truncate text-[15px] font-bold text-white">
+                  {b.codigo}
+                  <span class="font-normal text-plata/50">· {b.marca || b.tipoNombre}</span>
+                </p>
+                <p class="truncate text-xs">
+                  {b.vehiculos.length ? (
+                    <span class="text-plata/60">
+                      {b.vehiculos.length} {b.vehiculos.length === 1 ? 'vehículo' : 'vehículos'} · {b.tipoNombre}
+                    </span>
+                  ) : (
+                    <span class="text-plata/45">{b.tipoNombre} · <span class="text-amarillo/60">sin vehículos</span></span>
+                  )}
+                </p>
+              </a>
+
+              {/* Precio editable en el lugar: Enter o salir del campo guarda. */}
+              <label class="relative z-10 col-start-2 sm:col-start-auto">
+                <span class="sr-only">Precio de {b.codigo}</span>
+                <span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-plata/40">$</span>
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  step="1"
+                  data-precio
+                  data-original={b.precio || ''}
+                  value={b.precio || ''}
+                  placeholder="Consultar"
+                  class="h-10 w-full rounded-fila border border-transparent bg-white/[0.06] pl-7 pr-2 text-right text-[15px] font-bold tabular-nums text-white outline-none placeholder:text-sm placeholder:font-normal placeholder:text-plata/40 hover:border-white/20 focus:border-amarillo"
+                />
+              </label>
+
+              <label class="relative z-10 row-start-1 col-start-3 flex items-center gap-2 sm:row-auto sm:col-auto" title="Hay stock">
+                <span class="sr-only">Hay stock de {b.codigo}</span>
+                <input type="checkbox" data-stock checked={b.stock} class="interruptor" />
+              </label>
+
+              <svg viewBox="0 0 20 20" class="hidden h-4 w-4 text-plata/30 group-hover:text-plata/70 sm:block" aria-hidden="true">
+                <path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </li>
+          ))}
+        </ul>
+        <p data-nada class="hidden py-12 text-center text-sm text-plata/50">Nada coincide.</p>
       </div>
     )
   }
 </AdminLayout>
 
 <script>
-  const filtro = document.querySelector<HTMLInputElement>('[data-filtro]');
-  const filas = document.querySelectorAll<HTMLElement>('[data-fila]');
-  filtro?.addEventListener('input', () => {
-    const palabras = filtro.value.toLowerCase().split(/\s+/).filter(Boolean);
+  const avisar = (t: string) => (window as unknown as { avisar?: (t: string) => void }).avisar?.(t);
+  const raiz = document.querySelector<HTMLElement>('[data-lista]');
+  const filas = [...document.querySelectorAll<HTMLElement>('[data-fila]')];
+  const buscar = raiz?.querySelector<HTMLInputElement>('[data-buscar]');
+  const botones = [...(raiz?.querySelectorAll<HTMLButtonElement>('[data-filtro]') ?? [])];
+  const nada = raiz?.querySelector<HTMLElement>('[data-nada]');
+  let filtro = 'todas';
+
+  function aplicar(): void {
+    const palabras = (buscar?.value ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+    let visibles = 0;
     for (const fila of filas) {
-      const texto = fila.dataset.fila ?? '';
-      fila.hidden = !palabras.every((p) => texto.includes(p));
+      const pasaTexto = palabras.every((p) => (fila.dataset.texto ?? '').includes(p));
+      const pasaFiltro =
+        filtro === 'todas' ||
+        (filtro === 'sin-precio' && fila.dataset.sinPrecio) ||
+        (filtro === 'sin-vehiculos' && fila.dataset.sinVehiculos) ||
+        (filtro === 'sin-stock' && fila.dataset.sinStock);
+      fila.hidden = !(pasaTexto && pasaFiltro);
+      if (!fila.hidden) visibles++;
     }
-  });
+    nada?.classList.toggle('hidden', visibles > 0);
+  }
+
+  buscar?.addEventListener('input', aplicar);
+  for (const b of botones) {
+    b.addEventListener('click', () => {
+      filtro = b.dataset.filtro ?? 'todas';
+      botones.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+      aplicar();
+    });
+  }
+
+  async function patch(id: string, cuerpo: object): Promise<boolean> {
+    const res = await fetch(`/api/admin/baterias/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(cuerpo),
+    }).catch(() => null);
+    return Boolean(res?.ok);
+  }
+
+  for (const fila of filas) {
+    const id = fila.dataset.id ?? '';
+    const precio = fila.querySelector<HTMLInputElement>('[data-precio]');
+    const stock = fila.querySelector<HTMLInputElement>('[data-stock]');
+
+    precio?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') precio.blur();
+      if (e.key === 'Escape') {
+        precio.value = precio.dataset.original ?? '';
+        precio.blur();
+      }
+    });
+    precio?.addEventListener('change', async () => {
+      const valor = precio.value.trim();
+      if (valor === precio.dataset.original) return;
+      if (await patch(id, { precio: valor === '' ? 0 : Number(valor) })) {
+        precio.dataset.original = valor;
+        if (valor === '' || Number(valor) === 0) fila.dataset.sinPrecio = '1';
+        else delete fila.dataset.sinPrecio;
+        avisar('Precio guardado ✓');
+      } else {
+        precio.value = precio.dataset.original ?? '';
+        avisar('No se pudo guardar');
+      }
+    });
+
+    stock?.addEventListener('change', async () => {
+      if (await patch(id, { stock: stock.checked })) {
+        if (stock.checked) delete fila.dataset.sinStock;
+        else fila.dataset.sinStock = '1';
+        avisar(stock.checked ? 'Con stock ✓' : 'Marcada sin stock');
+      } else {
+        stock.checked = !stock.checked;
+        avisar('No se pudo guardar');
+      }
+    });
+  }
 </script>

@@ -47,6 +47,40 @@ export const PUT: APIRoute = async (context) => {
   }
 };
 
+/**
+ * Cambios rápidos desde la lista: precio y stock, sin abrir la ficha. Solo esos dos
+ * campos; cualquier otra cosa en el cuerpo se ignora.
+ */
+export const PATCH: APIRoute = async (context) => {
+  const id = Number(context.params.id);
+  const db = context.locals.runtime.env.DB;
+  const cuerpo = (await context.request.json().catch(() => ({}))) as { precio?: unknown; stock?: unknown };
+
+  const sets: string[] = [];
+  const valores: (number | string)[] = [];
+  if (cuerpo.precio !== undefined) {
+    const precio = Number(cuerpo.precio === '' ? 0 : cuerpo.precio);
+    if (!Number.isFinite(precio) || precio < 0) return json({ error: 'Precio inválido.' }, 400);
+    valores.push(Math.round(precio));
+    sets.push(`precio = ?${valores.length}`);
+    // Si el precio nuevo alcanza o supera al tachado, el descuento deja de existir.
+    sets.push(`precio_tachado = CASE WHEN precio_tachado > ?${valores.length} THEN precio_tachado ELSE NULL END`);
+  }
+  if (typeof cuerpo.stock === 'boolean') {
+    valores.push(cuerpo.stock ? 1 : 0);
+    sets.push(`stock = ?${valores.length}`);
+  }
+  if (sets.length === 0) return json({ error: 'Nada para cambiar.' }, 400);
+
+  valores.push(id);
+  const resultado = await db
+    .prepare(`UPDATE baterias SET ${sets.join(', ')}, updated_at = datetime('now') WHERE id = ?${valores.length}`)
+    .bind(...valores)
+    .run();
+  if (!resultado.meta.changes) return json({ error: 'No existe esa batería.' }, 404);
+  return json({ ok: true });
+};
+
 export const DELETE: APIRoute = async (context) => {
   const id = Number(context.params.id);
   const db = context.locals.runtime.env.DB;

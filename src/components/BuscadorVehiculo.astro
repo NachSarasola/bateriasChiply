@@ -1,0 +1,86 @@
+---
+import { arbolVehiculos, type Bateria } from '../lib/catalog';
+
+interface Props {
+  baterias: Bateria[];
+}
+
+/*
+ * Buscador "¿qué batería lleva mi vehículo?": marca → modelo → motor, en cascada.
+ * Es el patrón Año/Marca/Modelo de las tiendas de repuestos: la gente llega con
+ * el auto, no con el código. Selects nativos a propósito: en el celular abren la
+ * rueda del sistema, que es lo más rápido para elegir de una lista larga.
+ * La cilindrada es opcional: si no se elige, se muestran todas las del modelo.
+ */
+const { baterias } = Astro.props;
+const arbol = arbolVehiculos(baterias);
+
+const select =
+  'h-12 w-full appearance-none rounded-card border border-white/15 bg-white/[0.07] pl-4 pr-10 text-[15px] font-semibold text-white outline-none transition-colors hover:border-white/35 focus:border-amarillo disabled:cursor-not-allowed disabled:opacity-40';
+const flecha = 'pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amarillo';
+---
+
+{
+  arbol.length > 0 && (
+    <div
+      data-buscador-vehiculo
+      class="mt-6 overflow-hidden rounded-card bg-carbon p-4 text-white shadow-[0_10px_30px_rgba(0,0,0,0.18)] sm:p-5 lg:p-6"
+    >
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
+        <div class="flex shrink-0 items-center gap-3 lg:w-64">
+          <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amarillo text-carbon">
+            <svg viewBox="0 0 24 24" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 16.5V12l1.6-4A2 2 0 0 1 7.5 6.5h9a2 2 0 0 1 1.9 1.5l1.6 4v4.5M4 16.5a1.5 1.5 0 0 0 1.5 1.5h1a1.5 1.5 0 0 0 1.5-1.5M4 16.5V14h16v2.5m-3 0a1.5 1.5 0 0 0 1.5 1.5h1a1.5 1.5 0 0 0 1.5-1.5M6 11h12" />
+            </svg>
+          </span>
+          <p class="font-display text-[17px] font-bold leading-tight">
+            ¿Qué batería lleva <span class="text-amarillo">tu vehículo?</span>
+          </p>
+        </div>
+
+        <div class="grid flex-1 gap-2.5 sm:grid-cols-3">
+          <label class="relative block">
+            <span class="sr-only">Marca</span>
+            <select data-v="marca" class={select}>
+              <option value="">Marca</option>
+              {arbol.map((m) => <option value={m.clave}>{m.nombre}</option>)}
+            </select>
+            <svg viewBox="0 0 20 20" class={flecha} aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+          </label>
+          <label class="relative block">
+            <span class="sr-only">Modelo</span>
+            <select data-v="modelo" class={select} disabled>
+              <option value="">Modelo</option>
+            </select>
+            <svg viewBox="0 0 20 20" class={flecha} aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+          </label>
+          <label class="relative block">
+            <span class="sr-only">Motor / cilindrada</span>
+            <select data-v="motor" class={select} disabled>
+              <option value="">Motor (opcional)</option>
+            </select>
+            <svg viewBox="0 0 20 20" class={flecha} aria-hidden="true"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+          </label>
+        </div>
+
+        <button
+          type="button"
+          data-v-limpiar
+          class="hidden h-12 shrink-0 rounded-card px-3 text-sm font-semibold text-plata/70 underline-offset-4 hover:text-white hover:underline"
+        >
+          Limpiar
+        </button>
+      </div>
+      <script is:inline type="application/json" data-v-arbol set:html={JSON.stringify(arbol)} />
+    </div>
+  )
+}
+
+<style>
+  /* La lista desplegada la pinta el sistema: en Windows hereda el fondo oscuro
+     solo si se lo decimos a las opciones. */
+  option {
+    background: #1a1a1a;
+    color: #fff;
+  }
+</style>

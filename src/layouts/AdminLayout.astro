@@ -2,16 +2,13 @@
 import LogoChiply from '../components/LogoChiply.astro';
 import '../styles/fuentes.css';
 
-/**
- * El panel va en claro aunque el sitio sea oscuro: son formularios largos y una
- * pantalla de carga de datos en negro cansa la vista. La barra de arriba mantiene el
- * fondo del sitio para que no se sienta otra aplicación.
- */
 interface Props {
   title: string;
+  /** Si viene, el título lleva una flecha para volver a esta ruta. */
+  volver?: string;
 }
 
-const { title } = Astro.props;
+const { title, volver } = Astro.props;
 const path = Astro.url.pathname;
 const activa = (href: string) => path === href || path.startsWith(`${href}/`);
 
@@ -31,36 +28,126 @@ const links = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body class="min-h-screen bg-black font-sans text-white antialiased">
-    <header class="sticky top-0 z-10 border-b border-white/10 bg-admin-fondo">
-      <div class="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3 sm:py-3.5">
-        <a href="/admin/baterias" class="shrink-0">
-          <LogoChiply clase="h-10 sm:h-12" />
+    <header class="sticky top-0 z-30 border-b border-white/10 bg-admin-fondo/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center gap-6 px-4 py-2.5">
+        <a href="/admin/baterias" class="shrink-0" aria-label="Inicio del panel">
+          <LogoChiply clase="h-9" />
         </a>
-        <nav class="flex items-center gap-4 text-sm">
+        <nav class="flex items-center gap-1 text-sm">
           {
             links.map((l) => (
               <a
                 href={l.href}
                 class:list={[
-                  'py-1 font-medium transition-colors',
-                  activa(l.href) ? 'font-bold text-amarillo' : 'text-plata/70 hover:text-white',
+                  'rounded-full px-3.5 py-2 font-semibold transition-colors',
+                  activa(l.href) ? 'bg-white/10 text-white' : 'text-plata/60 hover:text-white',
                 ]}
               >
                 {l.label}
               </a>
             ))
           }
-          <a href="/" target="_blank" class="text-plata/70 transition-colors hover:text-white">Ver sitio</a>
-          <form method="POST" action="/api/admin/logout">
-            <button type="submit" class="text-plata/70 underline transition-colors hover:text-white">Salir</button>
-          </form>
         </nav>
+        <div class="ml-auto flex items-center gap-4 text-sm">
+          <a href="/" target="_blank" class="hidden text-plata/60 hover:text-white sm:inline">Ver sitio ↗</a>
+          <form method="POST" action="/api/admin/logout">
+            <button type="submit" class="text-plata/60 hover:text-white">Salir</button>
+          </form>
+        </div>
       </div>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-8">
-      <h1 class="pb-6 text-2xl font-bold text-white">{title}</h1>
+    <main class="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+      <div class="mb-5 flex items-center gap-3">
+        {
+          volver && (
+            <a
+              href={volver}
+              aria-label="Volver"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-plata hover:border-white/40 hover:text-white"
+            >
+              <svg viewBox="0 0 20 20" class="h-4 w-4" aria-hidden="true">
+                <path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </a>
+          )
+        }
+        <h1 class="min-w-0 truncate text-xl font-bold text-white sm:text-2xl">{title}</h1>
+        <slot name="acciones" />
+      </div>
       <slot />
     </main>
+
+    <div
+      data-aviso
+      role="status"
+      class="pointer-events-none fixed bottom-24 left-1/2 z-40 -translate-x-1/2 rounded-full bg-white px-5 py-2.5 text-sm font-bold text-carbon opacity-0 shadow-lg transition-opacity"
+    >
+    </div>
+
+    <script>
+      // Aviso corto ("Guardado") para cualquier página del panel: window.avisar(texto).
+      const aviso = document.querySelector<HTMLElement>('[data-aviso]');
+      let reloj: number | undefined;
+      (window as unknown as { avisar: (t: string) => void }).avisar = (texto: string) => {
+        if (!aviso) return;
+        aviso.textContent = texto;
+        aviso.classList.remove('opacity-0');
+        clearTimeout(reloj);
+        reloj = window.setTimeout(() => aviso.classList.add('opacity-0'), 2200);
+      };
+      const params = new URLSearchParams(location.search);
+      if (params.has('guardado')) {
+        (window as unknown as { avisar: (t: string) => void }).avisar('Guardado ✓');
+        history.replaceState(null, '', location.pathname);
+      }
+    </script>
+
+    <style is:global>
+      h1, h2, h3 {
+        font-family: 'Zalando Sans Expanded', 'Manrope', system-ui, sans-serif;
+      }
+      /* Interruptor on/off a partir de un checkbox nativo: sigue siendo accesible
+         (teclado, lector de pantalla) y no necesita JS. */
+      .interruptor {
+        appearance: none;
+        position: relative;
+        flex-shrink: 0;
+        width: 2.75rem;
+        height: 1.5rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        cursor: pointer;
+        transition: background-color 150ms ease;
+      }
+      .interruptor::after {
+        content: '';
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 1.125rem;
+        height: 1.125rem;
+        border-radius: 999px;
+        background: #fff;
+        transition: transform 150ms ease;
+      }
+      .interruptor:checked {
+        background: #fff112;
+      }
+      .interruptor:checked::after {
+        transform: translateX(1.25rem);
+        background: #030303;
+      }
+      .interruptor:focus-visible {
+        outline: 2px solid #fff112;
+        outline-offset: 2px;
+      }
+      input[type='number']::-webkit-inner-spin-button {
+        display: none;
+      }
+      input[type='number'] {
+        -moz-appearance: textfield;
+      }
+    </style>
   </body>
 </html>

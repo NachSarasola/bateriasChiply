@@ -303,3 +303,37 @@ select {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+/* ---- Fondo de página ----
+   Opciones para salir del gris plano. Se elige en src/data/fondo.ts (FONDO) y se
+   pueden previsualizar con ?fondo=<nombre> en la URL. Todas mantienen un valor
+   medio cercano al gris del mockup, así el contraste del texto no cambia. */
+body[data-fondo='grafito'] {
+  /* Rayado diagonal muy tenue: retoma el brillo diagonal de la banda negra. */
+  background-color: #bdbdbd;
+  background-image: repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 11px);
+}
+body[data-fondo='plano'] {
+  /* Cuadrícula técnica, como papel de plano o la chapa de un taller. */
+  background-color: #c4c4c4;
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+body[data-fondo='foco'] {
+  /* Luz de vidriera: centro claro arriba que cae a gris en los bordes. */
+  background-color: #b4b4b4;
+  background-image: radial-gradient(ellipse 90% 60% at 50% 0%, #e2e2e2 0%, #c6c6c6 45%, #b2b2b2 100%);
+  background-attachment: fixed;
+}
+body[data-fondo='hueso'] {
+  /* Gris cálido con puntos: más premium, el amarillo y el negro resaltan más. */
+  background-color: #e4e1da;
+  background-image: radial-gradient(rgba(38, 38, 38, 0.13) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+}
+body[data-fondo='hueso'] [data-buscador-vehiculo],
+body[data-fondo='hueso'] [data-bateria] {
+  box-shadow: 0 6px 20px rgba(60, 50, 30, 0.08);
+}

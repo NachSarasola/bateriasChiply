@@ -20,6 +20,9 @@ CREATE TABLE IF NOT EXISTS baterias (
   tipo_nombre TEXT NOT NULL,
   -- "T/Corolla - Ecosport - Gol Trend". Es el campo por el que mas se busca.
   aplicacion TEXT NOT NULL DEFAULT '',
+  -- Vehiculos compatibles, JSON: [{"marca":"Toyota","modelo":"Corolla","motor":"1.8"}].
+  -- Alimenta el buscador por marca / modelo / cilindrada. motor '' = todas.
+  vehiculos TEXT NOT NULL DEFAULT '[]',
   precio INTEGER NOT NULL,
   precio_tachado INTEGER,
   tension INTEGER NOT NULL DEFAULT 12,

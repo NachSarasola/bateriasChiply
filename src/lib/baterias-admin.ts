@@ -1,4 +1,5 @@
 import { slugify } from './slug';
+import type { Vehiculo } from './catalog';
 
 /**
  * Normalización de lo que manda el formulario del panel antes de tocar D1.
@@ -15,6 +16,7 @@ export interface BateriaPayload {
   marca?: string;
   tipoNombre?: string;
   aplicacion?: string;
+  vehiculos?: Partial<Vehiculo>[];
   precio?: number | string;
   precioTachado?: number | string | null;
   tension?: number | string;
@@ -41,6 +43,7 @@ export interface BateriaNormalizada {
   tipo: string;
   tipo_nombre: string;
   aplicacion: string;
+  vehiculos: string;
   precio: number;
   precio_tachado: number | null;
   tension: number;
@@ -68,13 +71,63 @@ function opcional(valor: number | string | null | undefined): number | null {
 
 const BORNES = ['derecha', 'izquierda'];
 
+/**
+ * "toyota" y "Toyota " tienen que caer en la misma opción del buscador: se limpia
+ * el espacio y se pone en mayúscula la primera letra de cada palabra, salvo que ya
+ * venga con mayúsculas propias ("VW", "BMW", "Hilux SRV").
+ */
+function prolijo(texto: string): string {
+  const limpio = texto.trim().replace(/\s+/g, ' ');
+  return limpio.replace(/(^|\s)(\p{Ll})/gu, (_, sep: string, letra: string) => sep + letra.toUpperCase());
+}
+
+/** Cilindrada: "1,6" → "1.6"; "1600" queda como está. */
+function motorProlijo(texto: string): string {
+  return texto.trim().replace(/\s+/g, ' ').replace(/(\d),(\d)/g, '$1.$2').toUpperCase();
+}
+
+export function normalizarVehiculos(lista: Partial<Vehiculo>[] | undefined): Vehiculo[] {
+  const vistos = new Set<string>();
+  const salida: Vehiculo[] = [];
+  for (const v of lista ?? []) {
+    const marca = prolijo(String(v?.marca ?? ''));
+    const modelo = prolijo(String(v?.modelo ?? ''));
+    const motor = motorProlijo(String(v?.motor ?? ''));
+    if (!marca || !modelo) continue;
+    const clave = slugify(`${marca} ${modelo} ${motor}`);
+    if (vistos.has(clave)) continue;
+    vistos.add(clave);
+    salida.push({ marca, modelo, motor });
+  }
+  return salida.slice(0, 300);
+}
+
+/**
+ * El renglón de "aplicación" que se ve en la tarjeta sale solo de la lista de
+ * vehículos: "Toyota Corolla 1.8 · VW Gol Trend". Así Chiply carga el dato una vez.
+ */
+function aplicacionDesde(vehiculos: Vehiculo[]): string {
+  const porModelo = new Map<string, string[]>();
+  for (const v of vehiculos) {
+    const clave = `${v.marca} ${v.modelo}`;
+    const motores = porModelo.get(clave) ?? [];
+    if (v.motor) motores.push(v.motor);
+    porModelo.set(clave, motores);
+  }
+  return [...porModelo.entries()]
+    .map(([modelo, motores]) => (motores.length ? `${modelo} ${motores.join('/')}` : modelo))
+    .join(' · ');
+}
+
 /** Devuelve un string con el error, o la batería lista para el INSERT/UPDATE. */
 export function normalizarBateria(payload: BateriaPayload): BateriaNormalizada | string {
-  const nombre = (payload.nombre ?? '').trim();
-  if (!nombre) return 'Falta el nombre.';
-
   const codigo = (payload.codigo ?? '').trim().toUpperCase();
   if (!codigo) return 'Falta el código (ej: 12X65).';
+
+  // Sin nombre se arma solo con marca + código ("Maxfor EFB60AFD"), que es como
+  // está nombrado todo el catálogo: un campo menos para escribir.
+  const marca = (payload.marca ?? '').trim();
+  const nombre = (payload.nombre ?? '').trim() || [marca, codigo].filter(Boolean).join(' ');
 
   // 0 es un valor valido: la ficha muestra "Consultar" y el boton lleva a WhatsApp en
   // vez de al carrito. Es el estado en que llega el catalogo importado del CSV, que
@@ -83,22 +136,26 @@ export function normalizarBateria(payload: BateriaPayload): BateriaNormalizada |
   if (!Number.isFinite(precio) || precio < 0) return 'El precio no puede ser negativo.';
 
   const tipoNombre = (payload.tipoNombre ?? '').trim();
-  if (!tipoNombre) return 'Falta el tipo (Automóviles, Motos, etc.).';
+  if (!tipoNombre) return 'Elegí el tipo (Automóviles, Motos, etc.).';
 
   const slug = slugify(payload.slug || nombre);
   if (!slug) return 'No se pudo generar el link a partir del nombre.';
 
   const precioTachado = opcional(payload.precioTachado);
   const borne = (payload.borne ?? '').trim().toLowerCase();
+  const vehiculos = normalizarVehiculos(payload.vehiculos);
 
   return {
     codigo: codigo.slice(0, 20),
     slug,
     nombre,
-    marca: (payload.marca ?? '').trim(),
+    marca,
     tipo: slugify(tipoNombre),
     tipo_nombre: tipoNombre,
-    aplicacion: (payload.aplicacion ?? '').trim(),
+    // Con vehículos cargados, la aplicación se escribe sola. Sin ellos se respeta
+    // el texto que ya tuviera (cargado antes de que existiera el buscador).
+    aplicacion: vehiculos.length ? aplicacionDesde(vehiculos) : (payload.aplicacion ?? '').trim(),
+    vehiculos: JSON.stringify(vehiculos),
     precio: Math.round(precio),
     // Solo tiene sentido si es mayor al precio actual; si no, no hay descuento que mostrar.
     precio_tachado: precioTachado && precioTachado > precio ? precioTachado : null,

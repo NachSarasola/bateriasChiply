@@ -26,31 +26,31 @@ const grupos: Grupo[] = [
   {
     titulo: 'Contacto y local',
     campos: [
-      { clave: 'whatsapp', etiqueta: 'WhatsApp', tipo: 'texto', dondeSeVe: 'Donde llegan los pedidos. Sin +, sin espacios y sin el 15', ejemplo: '5493755631664' },
-      { clave: 'telefono', etiqueta: 'Teléfono fijo', tipo: 'texto', dondeSeVe: 'En el pie y en "Dónde estamos"', ejemplo: '3755-631664' },
-      { clave: 'instagram', etiqueta: 'Instagram', tipo: 'texto', dondeSeVe: 'Con el @', ejemplo: '@chiplybaterias' },
-      { clave: 'email', etiqueta: 'Email', tipo: 'texto', dondeSeVe: 'En el pie', ejemplo: '' },
-      { clave: 'direccion', etiqueta: 'Dirección', tipo: 'texto', dondeSeVe: 'También arma el mapa', ejemplo: 'Apóstoles Sur 712' },
+      { clave: 'whatsapp', etiqueta: 'WhatsApp', tipo: 'texto', dondeSeVe: 'Donde llegan los pedidos. Solo números, sin + ni 15', ejemplo: '5493755631664' },
+      { clave: 'telefono', etiqueta: 'Teléfono fijo', tipo: 'texto', dondeSeVe: '', ejemplo: '3755-631664' },
+      { clave: 'instagram', etiqueta: 'Instagram', tipo: 'texto', dondeSeVe: '', ejemplo: '@chiplybaterias' },
+      { clave: 'email', etiqueta: 'Email', tipo: 'texto', dondeSeVe: '', ejemplo: '' },
+      { clave: 'direccion', etiqueta: 'Dirección', tipo: 'texto', dondeSeVe: '', ejemplo: 'Apóstoles Sur 712' },
       { clave: 'ciudad', etiqueta: 'Ciudad', tipo: 'texto', dondeSeVe: '', ejemplo: 'Oberá, Misiones' },
-      { clave: 'horarios', etiqueta: 'Horarios', tipo: 'lista', dondeSeVe: 'Uno por renglón', ejemplo: 'Lunes a viernes de 8:00 a 12:30 y de 15:30 a 19:30 hs' },
-      { clave: 'mapa', etiqueta: 'Búsqueda del mapa', tipo: 'texto', dondeSeVe: 'Solo si el mapa cae en otro lado: poné acá lo que funcione en Google Maps', ejemplo: '' },
+      { clave: 'horarios', etiqueta: 'Horarios', tipo: 'lista', dondeSeVe: '', ejemplo: 'Lunes a viernes de 8:00 a 12:30 y de 15:30 a 19:30 hs' },
+      { clave: 'mapa', etiqueta: 'Búsqueda del mapa', tipo: 'texto', dondeSeVe: 'Solo si el mapa marca mal el local', ejemplo: '' },
     ],
   },
   {
     titulo: 'Textos generales',
     campos: [
-      { clave: 'nombre', etiqueta: 'Nombre del negocio', tipo: 'texto', dondeSeVe: 'Título de la pestaña y buscadores', ejemplo: 'Baterías Chiply' },
-      { clave: 'tagline', etiqueta: 'Bajada', tipo: 'texto', dondeSeVe: 'Al lado del nombre en buscadores', ejemplo: 'Baterías para auto, camioneta, moto y camión' },
-      { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'parrafo', dondeSeVe: 'Buscadores, WhatsApp al compartir el link y el pie', ejemplo: '' },
-      { clave: 'beneficios', etiqueta: 'Beneficios', tipo: 'lista', dondeSeVe: 'La franja debajo del header. Uno por renglón, con el formato Título :: explicación', ejemplo: 'Garantía escrita :: Todas salen con comprobante.' },
+      { clave: 'nombre', etiqueta: 'Nombre del negocio', tipo: 'texto', dondeSeVe: '', ejemplo: 'Baterías Chiply' },
+      { clave: 'tagline', etiqueta: 'Bajada', tipo: 'texto', dondeSeVe: 'Aparece en Google', ejemplo: 'Baterías para auto, camioneta, moto y camión' },
+      { clave: 'descripcion', etiqueta: 'Descripción', tipo: 'parrafo', dondeSeVe: 'Google y vista previa al compartir el link', ejemplo: '' },
+      { clave: 'beneficios', etiqueta: 'Beneficios', tipo: 'lista', dondeSeVe: 'Formato: Título :: explicación', ejemplo: 'Garantía escrita :: Todas salen con comprobante.' },
     ],
   },
   {
     titulo: 'Catálogo y compra',
     campos: [
       { clave: 'titulo_catalogo', etiqueta: 'Título del catálogo', tipo: 'texto', dondeSeVe: '', ejemplo: 'Catálogo' },
-      { clave: 'bajada_catalogo', etiqueta: 'Bajada del catálogo', tipo: 'parrafo', dondeSeVe: 'Arriba del buscador', ejemplo: 'Buscá por código o medida.' },
-      { clave: 'medios_de_pago', etiqueta: 'Medios de pago', tipo: 'lista', dondeSeVe: 'Uno por renglón', ejemplo: 'Efectivo' },
+      { clave: 'bajada_catalogo', etiqueta: 'Bajada del catálogo', tipo: 'parrafo', dondeSeVe: '', ejemplo: 'Elegí tu vehículo o buscá por código.' },
+      { clave: 'medios_de_pago', etiqueta: 'Medios de pago', tipo: 'lista', dondeSeVe: '', ejemplo: 'Efectivo' },
     ],
   },
 ];
@@ -63,33 +63,28 @@ const valorParaInput = (campo: Campo): string => {
 };
 
 const input =
-  'mt-1 w-full rounded-fila border border-white/15 bg-admin-campo px-3 py-3 text-[15px] text-white outline-none transition-colors focus:border-amarillo';
+  'w-full rounded-fila border border-white/15 bg-admin-campo px-3 py-2.5 text-[15px] text-white outline-none transition-colors focus:border-amarillo';
 ---
 
 <AdminLayout title="Textos del sitio">
-  <p class="max-w-xl pb-6 text-sm text-plata/60">
-    Lo que dejes vacío vuelve al texto de fábrica.
-  </p>
-
-  <form data-textos-form class="max-w-2xl space-y-6">
+  <form data-textos-form class="grid gap-5 pb-28 lg:grid-cols-2 lg:items-start">
     <p
       data-error
-      class="hidden rounded-fila border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-400"
+      class="hidden lg:col-span-2 rounded-fila border border-red-500/50 bg-red-500/10 px-4 py-3 text-sm font-bold text-red-400"
     >
     </p>
-    <p data-ok class="hidden rounded-fila border border-emerald-500/50 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-400">Guardado.</p>
 
     {
       grupos.map((grupo, i) => (
-        <details open={i === 0} class="rounded-card border border-white/10 bg-admin-panel">
-          <summary class="cursor-pointer select-none px-5 py-4 text-base font-bold text-white">{grupo.titulo}</summary>
-          <div class="space-y-4 border-t border-white/10 p-5">
+        <section class:list={['rounded-card border border-white/10 bg-admin-panel p-4 sm:p-5', i === 0 && 'lg:row-span-2']}>
+          <h2 class="mb-4 text-[15px] font-bold text-white">{grupo.titulo}</h2>
+          <div class="space-y-4">
           {grupo.campos.map((campo) => (
             <label class="block">
-              <span class="text-[13px] font-bold text-white">{campo.etiqueta}</span>
-              {campo.dondeSeVe && (
-                <span class="block text-xs text-plata/60">{campo.dondeSeVe}</span>
-              )}
+              <span class="mb-1 flex items-baseline justify-between gap-3 text-[13px] font-semibold text-plata/80">
+                {campo.etiqueta}
+                {campo.dondeSeVe && <span class="text-right text-xs font-normal text-plata/45">{campo.dondeSeVe}</span>}
+              </span>
               {campo.tipo === 'parrafo' || campo.tipo === 'lista' ? (
                 <textarea
                   name={campo.clave}
@@ -111,16 +106,21 @@ const input =
             </label>
           ))}
           </div>
-        </details>
+        </section>
       ))
     }
 
-    <button
-      type="submit"
-      class="rounded-card bg-amarillo px-6 py-3.5 text-[15px] font-bold text-carbon transition-colors hover:bg-amarilloOscuro"
-    >
-      Guardar textos
-    </button>
+    <div class="fixed inset-x-0 bottom-0 z-20 border-t border-white/10 bg-admin-fondo/95 backdrop-blur">
+      <div class="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
+        <button
+          type="submit"
+          class="h-12 rounded-card bg-amarillo px-7 text-[15px] font-bold text-carbon transition-colors hover:bg-amarilloOscuro"
+        >
+          Guardar textos
+        </button>
+        <span class="text-xs text-plata/45">Un campo vacío vuelve al texto original.</span>
+      </div>
+    </div>
   </form>
 </AdminLayout>
 
@@ -131,12 +131,10 @@ const input =
 
   const form = document.querySelector<HTMLFormElement>('[data-textos-form]');
   const error = form?.querySelector<HTMLElement>('[data-error]');
-  const ok = form?.querySelector<HTMLElement>('[data-ok]');
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     error?.classList.add('hidden');
-    ok?.classList.add('hidden');
 
     const data = new FormData(form);
     const textos: Record<string, string> = {};
@@ -161,10 +159,10 @@ const input =
       if (error) {
         error.textContent = 'No se pudo guardar. Probá de nuevo.';
         error.classList.remove('hidden');
+        error.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
       return;
     }
-    ok?.classList.remove('hidden');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    (window as unknown as { avisar?: (t: string) => void }).avisar?.('Textos guardados ✓');
   });
 </script>

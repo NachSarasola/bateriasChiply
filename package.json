@@ -10,6 +10,8 @@
     "check": "astro check",
     "db:local": "wrangler d1 execute baterias-chiply-preview --local --file=./seed.sql",
     "db:remote": "wrangler d1 execute baterias-chiply-preview --remote --file=./seed.sql",
+    "migrar:local": "wrangler d1 execute baterias-chiply-preview --local --file=./migraciones/001-vehiculos.sql",
+    "migrar:remote": "wrangler d1 execute baterias-chiply-preview --remote --file=./migraciones/001-vehiculos.sql",
     "catalogo:local": "wrangler d1 execute baterias-chiply-preview --local --file=./catalogo.sql",
     "catalogo:remote": "wrangler d1 execute baterias-chiply-preview --remote --file=./catalogo.sql"
   },

@@ -209,13 +209,36 @@ van a R2; conviven sin problema porque la ficha guarda URLs.
 **El CSV no trae precios.** Todas entran con `precio = 0`, que el sitio muestra como
 "Consultar precio" con el botón mandando a WhatsApp en vez de al carrito. Apenas
 Chiply cargue un precio desde el panel, esa batería pasa a tener botón "Agregar".
-Tampoco trae aplicación (qué vehículos la llevan), borne ni descripción: el buscador
-por modelo de auto no encuentra nada hasta que las completen.
+Tampoco trae vehículos compatibles, borne ni descripción: el buscador por vehículo
+no aparece en la página hasta que haya al menos uno cargado.
+
+### Buscador por vehículo (marca → modelo → motor)
+
+Cada batería guarda en la columna `vehiculos` (JSON) la lista de vehículos que la
+llevan: `[{"marca":"Toyota","modelo":"Corolla","motor":"1.8"}]`. `motor` vacío
+significa "todas las versiones del modelo". Con eso:
+
+- `BuscadorVehiculo.astro` arma tres selects en cascada con `arbolVehiculos()`
+  (solo marcas/modelos que Chiply cargó de verdad, nunca una lista inventada).
+- Cada tarjeta lleva `data-vehiculos="toyota|corolla|1-8 ..."` y el script de
+  `Catalogo.astro` filtra igual que con el texto, sin ir al servidor.
+- El vehículo elegido se recuerda (localStorage) y completa solo el campo "Tu
+  vehículo" del pedido.
+- El renglón de aplicación de la tarjeta se escribe solo al guardar, a partir de la
+  lista.
+
+Bases creadas antes de este cambio necesitan la columna: `npm run migrar:remote`
+(una sola vez; `migraciones/001-vehiculos.sql`).
+
+### Fondo de página
+
+`src/data/fondo.ts` elige el fondo (`gris`, `grafito`, `plano`, `foco`, `hueso`). Se
+puede previsualizar cualquiera con `?fondo=hueso` en la URL.
 
 ## Pendientes antes de publicar
 
-1. **Precios y aplicaciones.** Ver arriba: sin precio el carrito no aplica; sin
-   aplicación el buscador por vehículo no sirve.
+1. **Precios y vehículos.** Ver arriba: sin precio el carrito no aplica; sin
+   vehículos cargados el buscador por vehículo no se muestra.
 2. **Confirmar los datos de contacto.** Ya no son placeholders: `src/data/config.ts`
    trae el WhatsApp, la dirección y los horarios de la casa central, y
    `src/data/locales.ts` los nueve locales con sus teléfonos y coordenadas. Falta que
@@ -224,9 +247,19 @@ por modelo de auto no encuentra nada hasta que las completen.
 3. **Logo.** `LogoChiply.astro` usa `public/logo-chiply.png`, recortado del mockup del
    cliente a resolución nativa 3x. Si llega el archivo de marca definitivo (vector o
    alta resolución), se reemplaza el PNG y no hay que tocar el componente ni sus usos.
-4. **Cloudflare.** La cuenta y el dominio van a nombre de Chiply (la Opción A del
-   presupuesto no incluye hosting). Falta crear D1 y R2 ahí y completar el
-   `database_id` de `wrangler.toml`.
+4. **Cloudflare.** La cuenta va a nombre de Chiply (la Opción A del presupuesto no
+   incluye hosting). Falta crear D1 y R2 ahí y completar el `database_id` de
+   `wrangler.toml`.
+5. **Dominio `chiplybaterias.com.ar`** (ya registrado en NIC Argentina):
+   1. En Cloudflare: *Add a site* → `chiplybaterias.com.ar` (plan Free). Da dos
+      nameservers (`xxx.ns.cloudflare.com`).
+   2. En nic.ar, con la clave fiscal del titular del dominio: *Dominios →
+      chiplybaterias.com.ar → Delegar*, borrar las delegaciones que haya y cargar los
+      dos nameservers de Cloudflare. Tarda de minutos a 24-48 h.
+   3. Cuando Cloudflare marque la zona como *Active*: Pages → proyecto →
+      *Custom domains* → agregar `chiplybaterias.com.ar` y `www.chiplybaterias.com.ar`
+      (crea los DNS y el certificado solo).
+   4. `site` en `astro.config.mjs` ya apunta al dominio; hace falta un deploy después.
 
 ## Deploy
 
