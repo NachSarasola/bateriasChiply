@@ -327,6 +327,15 @@ body[data-fondo='foco'] {
   background-image: radial-gradient(ellipse 90% 60% at 50% 0%, #e2e2e2 0%, #c6c6c6 45%, #b2b2b2 100%);
   background-attachment: fixed;
 }
+body[data-fondo='vidriera'] {
+  /* La elegida: el rayado diagonal de 'grafito' sobre la luz de 'foco'. Las rayas
+     van arriba y se mueven con la página; la luz queda fija como un reflector. */
+  background-color: #b4b4b4;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(0, 0, 0, 0.035) 0 1px, transparent 1px 11px),
+    radial-gradient(ellipse 90% 60% at 50% 0%, #e2e2e2 0%, #c6c6c6 45%, #b2b2b2 100%);
+  background-attachment: scroll, fixed;
+}
 body[data-fondo='hueso'] {
   /* Gris cálido con puntos: más premium, el amarillo y el negro resaltan más. */
   background-color: #e4e1da;
