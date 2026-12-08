@@ -232,8 +232,10 @@ Bases creadas antes de este cambio necesitan la columna: `npm run migrar:remote`
 
 ### Fondo de página
 
-`src/data/fondo.ts` elige el fondo. Va `vidriera` (rayado diagonal sobre una luz
-desde arriba); quedan como alternativas `gris`, `grafito`, `plano`, `foco` y `hueso`. Se
+`src/data/fondo.ts` elige el fondo. Va `piedra`: rayado diagonal sobre una luz
+desde arriba, en arena cálida. Mismo dibujo en otros tonos: `limon`, `noche` (oscuro,
+con ajustes de color del texto) y `vidriera` (gris). Otras: `gris`, `grafito`, `plano`,
+`foco`, `hueso`. Se
 puede previsualizar cualquiera con `?fondo=hueso` en la URL.
 
 ## Pendientes antes de publicar

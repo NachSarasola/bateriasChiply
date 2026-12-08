@@ -336,6 +336,54 @@ body[data-fondo='vidriera'] {
     radial-gradient(ellipse 90% 60% at 50% 0%, #e2e2e2 0%, #c6c6c6 45%, #b2b2b2 100%);
   background-attachment: scroll, fixed;
 }
+/* Variantes de 'vidriera' en otros tonos: mismo rayado y misma luz, sin el gris. */
+body[data-fondo='piedra'] {
+  /* Piedra cálida: arena clara arriba, tostado en los bordes. */
+  background-color: #cbc3b4;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(60, 40, 10, 0.045) 0 1px, transparent 1px 11px),
+    radial-gradient(ellipse 90% 60% at 50% 0%, #f1ece2 0%, #ddd5c6 45%, #c7beae 100%);
+  background-attachment: scroll, fixed;
+}
+body[data-fondo='limon'] {
+  /* Amarillo humo: el amarillo de la marca muy rebajado, para que el fondo sea Chiply. */
+  background-color: #d8d2a6;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(60, 50, 0, 0.045) 0 1px, transparent 1px 11px),
+    radial-gradient(ellipse 90% 60% at 50% 0%, #f7f3d6 0%, #e6e0b8 45%, #d3cc9e 100%);
+  background-attachment: scroll, fixed;
+}
+body[data-fondo='noche'] {
+  /* Taller de noche: carbón con la luz arriba. Las tarjetas blancas quedan como
+     productos iluminados en una vidriera oscura. */
+  background-color: #121212;
+  background-image:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 11px),
+    radial-gradient(ellipse 90% 60% at 50% 0%, #3a3a3a 0%, #222 45%, #111 100%);
+  background-attachment: scroll, fixed;
+}
+/* Sobre carbón, lo que estaba escrito en tinta oscura directo sobre el fondo pasa a claro. */
+body[data-fondo='noche'] :is(#catalogo, #donde) h2,
+body[data-fondo='noche'] [data-sin-resultados] p:first-child {
+  color: #fff;
+}
+body[data-fondo='noche'] :is(#catalogo, #donde) h2 ~ p,
+body[data-fondo='noche'] [data-contador],
+body[data-fondo='noche'] [data-sin-resultados] p {
+  color: rgba(255, 255, 255, 0.7);
+}
+body[data-fondo='noche'] #donde {
+  border-color: rgba(255, 255, 255, 0.1);
+}
+body[data-fondo='noche'] [data-filtro][aria-pressed='false'],
+body[data-fondo='noche'] [data-buscador-wrap],
+body[data-fondo='noche'] [data-buscador-vehiculo] {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+body[data-fondo='noche'] [data-ver-mas] {
+  border-color: #fff112;
+  color: #fff112;
+}
 body[data-fondo='hueso'] {
   /* Gris cálido con puntos: más premium, el amarillo y el negro resaltan más. */
   background-color: #e4e1da;
