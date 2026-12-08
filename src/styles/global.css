@@ -356,10 +356,12 @@ body[data-fondo='limon'] {
 body[data-fondo='noche'] {
   /* Taller de noche: carbón con la luz arriba. Las tarjetas blancas quedan como
      productos iluminados en una vidriera oscura. */
-  background-color: #121212;
+  /* Grafito medio, no negro: se distingue de la banda negra de arriba y las
+     tarjetas blancas no encandilan. */
+  background-color: #383838;
   background-image:
-    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 11px),
-    radial-gradient(ellipse 90% 60% at 50% 0%, #3a3a3a 0%, #222 45%, #111 100%);
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 11px),
+    radial-gradient(ellipse 90% 60% at 50% 0%, #5e5e5e 0%, #474747 45%, #363636 100%);
   background-attachment: scroll, fixed;
 }
 /* Sobre carbón, lo que estaba escrito en tinta oscura directo sobre el fondo pasa a claro. */
@@ -370,7 +372,7 @@ body[data-fondo='noche'] [data-sin-resultados] p:first-child {
 body[data-fondo='noche'] :is(#catalogo, #donde) h2 ~ p,
 body[data-fondo='noche'] [data-contador],
 body[data-fondo='noche'] [data-sin-resultados] p {
-  color: rgba(255, 255, 255, 0.7);
+  color: rgba(255, 255, 255, 0.78);
 }
 body[data-fondo='noche'] #donde {
   border-color: rgba(255, 255, 255, 0.1);
